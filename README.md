@@ -4,8 +4,7 @@ Ce dossier est un petit « serveur de versions » statique : rien à installer, 
 Le menu **Versions** du thème Corbuilder (Apparence → Versions, réservé aux administrateurs) lit `versions.json`,
 affiche les versions disponibles et installe celle qu'on choisit, en remplaçant la version actuelle.
 
-> Le menu « Versions » du thème n'est pas encore écrit : ce dossier est prêt, mais les sites ne le liront qu'une fois
-> le thème livré avec ce menu (à installer une première fois à la main).
+Le menu **Apparence → Versions** est inclus dans les archives récentes du thème. Une première installation manuelle du ZIP permet ensuite de recevoir les versions de ce dossier.
 
 ## Contenu
 
@@ -111,3 +110,16 @@ Le menu Versions n'y voit aucune différence : seule l'adresse du `versions.json
 - **Retour à une ancienne version** : le thème est remplacé, mais les réglages enregistrés ne reviennent pas en
   arrière (par exemple les couleurs converties vers la palette en 2.4.0). Exporter les réglages avant (Corbuilder
   → Exporter) pour pouvoir les réimporter.
+
+
+## Version 3.4.0
+
+- Un H3 isolé dans le plan du document devient un paragraphe sans changement de présentation. Les H3 frères sont les H3 placés sous le même H2, ou sous le même H1 en l’absence de H2. Les ajouts/suppressions en direct sont pris en compte ; les textes enregistrés restent inchangés.
+- Image + texte : dispositions gauche, droite, haut et bas ; en haut/bas l’image couvre la largeur du contenu.
+- Panneau latéral : fond sur toute la colonne, contenu toujours fixe sur ordinateur et volet défilable sur mobile.
+- Identité → Style → Fusionner avec la section précédente : un seul fond pour les sections consécutives, basé sur la première section. Les séparateurs internes disparaissent ; le dernier séparateur termine le groupe. Décocher restaure le fond individuel enregistré. Sur la première section, la case n’a pas d’effet.
+- Identité → Boutons : listes « avant le contenu » et « fin de section », ajout/suppression/duplication/ordre/alignement, jusqu’à 100 boutons par liste. Les actions principales se placent après l’introduction et les chips, avant les éléments de contenu ; dans les sections sans introduction, elles précèdent le contenu. Les boutons des cartes restent des éléments de leurs cartes.
+
+Les boutons des anciennes versions sont repris automatiquement, y compris les liens dynamiques des articles et les icônes. Une liste volontairement vidée ne réaffiche pas les anciens boutons. Les anciens exports de site restent utilisables. Un retour vers une version antérieure du thème nécessite la restauration des réglages sauvegardés avant mise à jour si les listes ont été enregistrées.
+
+Les tests de régression de la version se trouvent dans `tests/3.4.0/` ; ils se lancent sur le thème extrait du ZIP, avec un petit environnement WordPress simulé. Ils ne remplacent pas un contrôle sur un vrai site WordPress avant mise en production.

@@ -2,6 +2,20 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.4.0",
+      "file": "corbuilder-3.4.0.zip",
+      "sha256": "1b110a454f07cd642eb88624df3073c659551d2c561abd81f774c943558b2ea9",
+      "date": "2026-11-30",
+      "notes": [
+        "H3 isolé sous un même H2 : paragraphe avec présentation conservée ; retour automatique au H3 dès qu’un frère est ajouté, y compris lors des changements en direct.",
+        "Image + texte : image en haut ou en bas sur toute la largeur du contenu, en plus des dispositions gauche et droite.",
+        "Panneau latéral : le fond couvre toute la colonne sur ordinateur et tout le volet sur mobile, avec contenu fixe/défilable conservé.",
+        "Fusionner avec la section précédente : fond continu unique (image, dégradé, flou et animation), séparateurs internes masqués, ancres et espacements conservés.",
+        "Identité → Boutons : deux listes ordonnables indépendantes avant le contenu et en fin de section, jusqu’à 100 boutons chacune, avec les réglages habituels de chaque bouton.",
+        "Migration des anciens boutons avec leurs styles, icônes, alignements et sources par champ personnalisé ; compatibilité des exports/imports et des droits de l’éditeur de contenu."
+      ]
+    },
+    {
       "version": "3.3.2",
       "file": "corbuilder-3.3.2.zip",
       "sha256": "7163cafed89d935ff653c135453e0e5867a657b4125b0c9edbeaaf3bfe0578a4",

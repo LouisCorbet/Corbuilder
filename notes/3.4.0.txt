@@ -1,0 +1,6 @@
+H3 isolé sous un même H2 : paragraphe avec présentation conservée ; retour automatique au H3 dès qu’un frère est ajouté, y compris lors des changements en direct.
+Image + texte : image en haut ou en bas sur toute la largeur du contenu, en plus des dispositions gauche et droite.
+Panneau latéral : le fond couvre toute la colonne sur ordinateur et tout le volet sur mobile, avec contenu fixe/défilable conservé.
+Fusionner avec la section précédente : fond continu unique (image, dégradé, flou et animation), séparateurs internes masqués, ancres et espacements conservés.
+Identité → Boutons : deux listes ordonnables indépendantes avant le contenu et en fin de section, jusqu’à 100 boutons chacune, avec les réglages habituels de chaque bouton.
+Migration des anciens boutons avec leurs styles, icônes, alignements et sources par champ personnalisé ; compatibilité des exports/imports et des droits de l’éditeur de contenu.

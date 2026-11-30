@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="customizer.css"><style>body{max-width:500px}</style>
+<div id="control"><div class="corbuilder-sections"><div class="corbuilder-sections__list"></div><button class="corbuilder-sections__toggle">Ajouter une section</button><div class="corbuilder-picker"></div></div></div>
+<script src="jquery.js"></script><script>
+fetch('schema.json').then(r=>r.json()).then(schema=>{
+ window.current=JSON.stringify([{id:'test',type:'single',data:{title:'Image',image_side:'left',before_buttons:[],after_buttons:[]}}]);
+ let ready;
+ function api(){return null}
+ api.bind=(name,cb)=>{if(name==='ready')ready=cb};
+ api.control={each:cb=>cb({container:jQuery('#control'),params:{type:'corbuilder_sections',context:'page'},deferred:{embedded:{done:fn=>fn()}},setting:{get:()=>current,set:value=>current=value,bind:()=>{}}})};
+ window.wp={customize:api};
+ window.corbuilderData={schema,restricted:false,icons:[],pages:{},i18n:{identity:'Identité',identityText:'Texte',identityChips:'Chips',identityButtons:'Boutons',identityStyle:'Style',content:'Contenu',btnLabel:'Texte du bouton',btnUrl:'Adresse',add:'Ajouter',remove:'Supprimer',up:'Monter',down:'Descendre'}};
+ window.confirm=()=>true;
+ const script=document.createElement('script');script.src='customizer.js';script.onload=()=>{ready();window.testReady=true};document.body.append(script);
+});
+</script>
