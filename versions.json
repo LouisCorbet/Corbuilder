@@ -2,6 +2,16 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.4.1",
+      "file": "corbuilder-3.4.1.zip",
+      "sha256": "d4559260cb9a32c74480fc556916feff470004bafe83c03356854f6441679b1a",
+      "date": "2026-12-01",
+      "notes": [
+        "Cartes et articles en mode cartes : deux éléments se partagent toute la largeur du contenu, même en mode automatique ou avec trois colonnes ou plus configurées.",
+        "Sur petit écran, les deux cartes s’empilent sur une colonne pleine largeur ; les autres nombres de cartes et le mode liste gardent leur disposition."
+      ]
+    },
+    {
       "version": "3.4.0",
       "file": "corbuilder-3.4.0.zip",
       "sha256": "1b110a454f07cd642eb88624df3073c659551d2c561abd81f774c943558b2ea9",
