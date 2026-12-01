@@ -1,0 +1,5 @@
+Le choix du style global est remplacé par quatre sélecteurs de police indépendants : H1, H2, H3 et paragraphes/texte courant, dans Style → Polices et animation.
+Dix familles disponibles : Système, Poppins, Playfair Display, Arial, Verdana, Trebuchet MS, Georgia, Times New Roman, Courier New et Impact. Poppins et Playfair Display sont incluses dans le thème.
+Reprise des polices des anciens styles et des anciens exports sans changement des autres réglages d’apparence ; chaque nouveau choix peut ensuite être personnalisé séparément.
+Les H3 devenus paragraphes gardent la police H3 ; titres fusionnés, sous-titres et texte animé automatique suivent les choix de leur niveau. Les variantes locales explicites restent prioritaires.
+Les polices incluses sont servies localement, sans service de polices externe. Les polices système dépendent des polices présentes sur l’appareil.

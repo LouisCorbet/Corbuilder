@@ -123,3 +123,15 @@ Le menu Versions n'y voit aucune différence : seule l'adresse du `versions.json
 Les boutons des anciennes versions sont repris automatiquement, y compris les liens dynamiques des articles et les icônes. Une liste volontairement vidée ne réaffiche pas les anciens boutons. Les anciens exports de site restent utilisables. Un retour vers une version antérieure du thème nécessite la restauration des réglages sauvegardés avant mise à jour si les listes ont été enregistrées.
 
 Les tests de régression de la version se trouvent dans `tests/3.4.0/` ; ils se lancent sur le thème extrait du ZIP, avec un petit environnement WordPress simulé. Ils ne remplacent pas un contrôle sur un vrai site WordPress avant mise en production.
+
+## Version 3.5.0 : polices par type de texte
+
+Dans **Personnaliser → Style → Polices et animation**, les anciens styles globaux sont remplacés par quatre sélecteurs : **H1**, **H2**, **H3** et **Paragraphes et texte courant**. Chaque choix se prévisualise sur le site et s’enregistre séparément.
+
+Dix familles sont proposées : Système, Poppins, Playfair Display, Arial, Verdana, Trebuchet MS, Georgia, Times New Roman, Courier New et Impact. Poppins et Playfair Display sont incluses dans le thème (licences OFL dans leurs dossiers de polices), sans appel à un service externe. Les autres familles utilisent les polices disponibles sur l’appareil, avec une famille de secours.
+
+Les sites et exports antérieurs reprennent automatiquement leurs polices : Classique = système partout ; Moderne = Poppins partout ; Éditorial = Playfair Display dans les titres et système dans le texte ; Éditorial + Moderne = Playfair Display pour H1/H2 et Poppins pour H3/texte. L’ancien identifiant de style reste utilisé en interne pour préserver les tailles et décorations, mais n’est plus proposé dans l’interface.
+
+Les H3 transformés en paragraphes gardent la police H3. Les titres fusionnés et les textes animés automatiques suivent leur niveau lorsqu’une nouvelle police est choisie. Les variantes de police explicitement définies dans Image Head restent prioritaires. Les exceptions d’anciens styles (certaines citations ou certains sous-titres) sont conservées jusqu’au premier choix de police pour le niveau concerné. Le choix du texte courant sert également de police de base aux menus, boutons et champs.
+
+Les tests propres à cette version se trouvent dans `tests/3.5.0/`.
