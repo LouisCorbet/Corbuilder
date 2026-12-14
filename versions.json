@@ -2,6 +2,18 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.12.0",
+      "file": "corbuilder-3.12.0.zip",
+      "sha256": "71c04c871e04f6840a7a7a12e5e8267ec2a3ba1d259eb28941dedfb2b2b3eb63",
+      "date": "2026-12-14",
+      "notes": [
+        "Cartes et listes : opacité réglable de la couleur de fond de chaque carte.",
+        "Cartes et listes : lien facultatif sur toute la carte. La carte cliquable s’agrandit au survol ; ses boutons restent utilisables.",
+        "Sections : option pour figer la section et laisser la suivante glisser par-dessus. L’effet est désactivé sur mobile et avec la réduction des animations.",
+        "Espacement augmenté sous les textes et avant les boutons de fin de section."
+      ]
+    },
+    {
       "version": "3.11.0",
       "file": "corbuilder-3.11.0.zip",
       "sha256": "df0b0050dc8ee6aea1ff791e7bdfa8d1d315c2447f4d31fcf4c785d2a0c81f5a",
@@ -83,7 +95,7 @@
       "version": "3.5.0",
       "file": "corbuilder-3.5.0.zip",
       "sha256": "0af616cec99baa2fbf1481f10448e4c39a235a68dc98dd5f61fa4eabf5859e6f",
-      "date": "2026-12-01",
+      "date": "2026-12-14",
       "notes": [
         "Le choix du style global est remplacé par quatre sélecteurs de police indépendants : H1, H2, H3 et paragraphes/texte courant, dans Style → Polices et animation.",
         "Dix familles disponibles : Système, Poppins, Playfair Display, Arial, Verdana, Trebuchet MS, Georgia, Times New Roman, Courier New et Impact. Poppins et Playfair Display sont incluses dans le thème.",
@@ -96,7 +108,7 @@
       "version": "3.4.1",
       "file": "corbuilder-3.4.1.zip",
       "sha256": "d4559260cb9a32c74480fc556916feff470004bafe83c03356854f6441679b1a",
-      "date": "2026-12-01",
+      "date": "2026-12-14",
       "notes": [
         "Cartes et articles en mode cartes : deux éléments se partagent toute la largeur du contenu, même en mode automatique ou avec trois colonnes ou plus configurées.",
         "Sur petit écran, les deux cartes s’empilent sur une colonne pleine largeur ; les autres nombres de cartes et le mode liste gardent leur disposition."
@@ -106,7 +118,7 @@
       "version": "3.4.0",
       "file": "corbuilder-3.4.0.zip",
       "sha256": "1b110a454f07cd642eb88624df3073c659551d2c561abd81f774c943558b2ea9",
-      "date": "2026-11-30",
+      "date": "2026-12-14",
       "notes": [
         "H3 isolé sous un même H2 : paragraphe avec présentation conservée ; retour automatique au H3 dès qu’un frère est ajouté, y compris lors des changements en direct.",
         "Image + texte : image en haut ou en bas sur toute la largeur du contenu, en plus des dispositions gauche et droite.",
@@ -120,140 +132,140 @@
       "version": "3.3.2",
       "file": "corbuilder-3.3.2.zip",
       "sha256": "7163cafed89d935ff653c135453e0e5867a657b4125b0c9edbeaaf3bfe0578a4",
-      "date": "2026-10-21",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "3.3.1",
       "file": "corbuilder-3.3.1.zip",
       "sha256": "e6013e6f99986261b52f8afee72cc64086c32c3777e2108969424d8c14e5d55d",
-      "date": "2026-10-21",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "3.3.0",
       "file": "corbuilder-3.3.0.zip",
       "sha256": "6d6b0b22c6753d496916099eb963ccc8fd16d92a407fd472705d79d63c700de2",
-      "date": "2026-10-20",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "3.2.0",
       "file": "corbuilder-3.2.0.zip",
       "sha256": "4bf849e984d15cef9eb175ce95194d12ea1facee3a7bd7e5f0722a79b7adb71b",
-      "date": "2026-10-20",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "3.1.0",
       "file": "corbuilder-3.1.0.zip",
       "sha256": "55a9e0c75b6172ae28eba8087697eec670ab2813622cc1a029c281c3d1dac44f",
-      "date": "2026-10-20",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "3.0.0",
       "file": "corbuilder-3.0.0.zip",
       "sha256": "68483519c578305a31e646789573197ba6cd2f982a9d4545f62ae2cfc2fcfeed",
-      "date": "2026-10-18",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.9.0",
       "file": "corbuilder-2.9.0.zip",
       "sha256": "221759f9249d86764f5e7509ac0e0f8c6960e7168a650543a3e9eb8e4a6efcac",
-      "date": "2026-10-18",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.8.0",
       "file": "corbuilder-2.8.0.zip",
       "sha256": "99ca8d47498e4a09542db93de2e54cce60c583ef421edb1b4f263f0be5e9f501",
-      "date": "2026-10-18",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.7.0",
       "file": "corbuilder-2.7.0.zip",
       "sha256": "4833371cef8bca36dd5fabd2783cc8daf0d2c9858c9ee9be299d9f84ccb05e2b",
-      "date": "2026-10-18",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.6.1",
       "file": "corbuilder-2.6.1.zip",
       "sha256": "f1986f0ac5b327380301d6b806266525432a09a85f8ee7e272c966f16d24f13c",
-      "date": "2026-10-17",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.6.0",
       "file": "corbuilder-2.6.0.zip",
       "sha256": "92c46892524329842ff99fd81086d6b6b34f42d8baa239ac192ee02f379c4a8e",
-      "date": "2026-10-17",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.5.0",
       "file": "corbuilder-2.5.0.zip",
       "sha256": "4ec239296dd92b637b1a9660d39613232a4947d796e95a90e5c4e7eeb066e6fc",
-      "date": "2026-10-17",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.4.0",
       "file": "corbuilder-2.4.0.zip",
       "sha256": "8e5c07ed214eda120af904af0e8d66327fda11201a41bad343d646124932d5a0",
-      "date": "2026-10-17",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.3.2",
       "file": "corbuilder-2.3.2.zip",
       "sha256": "1fe537f60b93d93b45cb1703b0eed5cafdb45c1afb8c356cc8c677980b79eb24",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.3.1",
       "file": "corbuilder-2.3.1.zip",
       "sha256": "83f0a37d357448691e94fd95ed33b632b0741cfa544fd2cfb746122340bbc4f6",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.3.0",
       "file": "corbuilder-2.3.0.zip",
       "sha256": "bb09219a522d5e3b34ac0e46cbc4bbcd306718757dae65dcc2e4d6cf87fc517d",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.2.0",
       "file": "corbuilder-2.2.0.zip",
       "sha256": "40abc590369e294f5a5a832dda0436476dd8a0b47a32f79d965885377b0e27d9",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.1.1",
       "file": "corbuilder-2.1.1.zip",
       "sha256": "83b176d2bfc145cb50521d01a61b494a3deb79cc92da01b311cf2c7442661867",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.1.0",
       "file": "corbuilder-2.1.0.zip",
       "sha256": "bddef7b8f98fae2ea468de4710fcd796c4942a0b3a868d2ef1b7855898565811",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     },
     {
       "version": "2.0.0",
       "file": "corbuilder-2.0.0.zip",
       "sha256": "2e47c36e57ef4408dc4580e298f14707834b60754579dbd0abb74789206b825f",
-      "date": "2026-10-16",
+      "date": "2026-12-14",
       "notes": []
     }
   ]

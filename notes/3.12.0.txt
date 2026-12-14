@@ -1,0 +1,4 @@
+Cartes et listes : opacité réglable de la couleur de fond de chaque carte.
+Cartes et listes : lien facultatif sur toute la carte. La carte cliquable s’agrandit au survol ; ses boutons restent utilisables.
+Sections : option pour figer la section et laisser la suivante glisser par-dessus. L’effet est désactivé sur mobile et avec la réduction des animations.
+Espacement augmenté sous les textes et avant les boutons de fin de section.
