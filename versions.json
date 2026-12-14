@@ -2,6 +2,17 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.9.0",
+      "file": "corbuilder-3.9.0.zip",
+      "sha256": "172af166b463fa7f96d714efa43003c05afa79b3cfb80e1639385a1703052b86",
+      "date": "2026-12-14",
+      "notes": [
+        "Images hors fond : tailles Petite, Moyenne et Grande, indépendantes de l’animation ; Grande conserve le rendu existant.",
+        "Panneaux latéraux : séparation par une ombre côté panneau ou côté page, ou par une ligne de couleur et d’épaisseur réglables (1 à 12 px).",
+        "Séparateurs : Courbe inversée, disponible pour chaque section et dans le choix global, compatible avec les fonds fusionnés."
+      ]
+    },
+    {
       "version": "3.8.0",
       "file": "corbuilder-3.8.0.zip",
       "sha256": "ad4e8955b77265884d1dc85fab253e927516a1611e2a3655ca40e6f63abb69c1",

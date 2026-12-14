@@ -1,0 +1,3 @@
+Images hors fond : tailles Petite, Moyenne et Grande, indépendantes de l’animation ; Grande conserve le rendu existant.
+Panneaux latéraux : séparation par une ombre côté panneau ou côté page, ou par une ligne de couleur et d’épaisseur réglables (1 à 12 px).
+Séparateurs : Courbe inversée, disponible pour chaque section et dans le choix global, compatible avec les fonds fusionnés.
