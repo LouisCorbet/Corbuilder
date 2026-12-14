@@ -2,6 +2,15 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.13.0",
+      "file": "corbuilder-3.13.0.zip",
+      "sha256": "394f4df5364cc5b64887aa31e64039e039fd23c0d868f9d6a2f4cfc871119ee6",
+      "date": "2026-12-14",
+      "notes": [
+        "Paragraphes des sections et des cartes : choix indépendant d’une couleur dans la palette, avec « Selon le thème » par défaut. Réglage disponible aussi pour les descriptions de l’équipe et les textes des blocs."
+      ]
+    },
+    {
       "version": "3.12.0",
       "file": "corbuilder-3.12.0.zip",
       "sha256": "71c04c871e04f6840a7a7a12e5e8267ec2a3ba1d259eb28941dedfb2b2b3eb63",

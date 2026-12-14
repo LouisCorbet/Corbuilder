@@ -1,0 +1,1 @@
+Paragraphes des sections et des cartes : choix indépendant d’une couleur dans la palette, avec « Selon le thème » par défaut. Réglage disponible aussi pour les descriptions de l’équipe et les textes des blocs.
