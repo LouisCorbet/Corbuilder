@@ -52,7 +52,7 @@ function do_shortcode( $html ) { return $html; }
 function do_blocks( $html ) { return $html; }
 class TestDB { function get_col( $q ) { return array(); } function prepare( $q, ...$args ) { return $q; } function esc_like( $q ) { return $q; } public $postmeta = 'postmeta'; public $posts = 'posts'; }
 $wpdb = new TestDB();
-foreach ( array( 'helpers', 'modules', 'buttons', 'cards', 'sections', 'headings', 'panels', 'editor-role', 'transfer', 'post-sections', 'customizer' ) as $file ) { require $theme . '/inc/' . $file . '.php'; }
+foreach ( array( 'helpers', 'modules', 'buttons', 'cards', 'sections', 'headings', 'panels', 'editor-role', 'transfer', 'post-sections', 'customizer' ) as $file ) { if ( 'sections' === $file && is_file( $theme . '/inc/textures.php' ) ) { require_once $theme . '/inc/textures.php'; } require $theme . '/inc/' . $file . '.php'; }
 $checks = 0;
 function check( $condition, $label ) { global $checks; if ( ! $condition ) { throw new RuntimeException( 'FAIL: ' . $label ); } $checks++; }
 function button( $label ) { return array_merge( corbuilder_button_default(), array( 'label' => $label, 'url' => 'https://example.test/' ) ); }

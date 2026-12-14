@@ -1,0 +1,5 @@
+Bandeaux de pages (Image Head) : choix visuels Gauche, Centré et Droite alignant les textes, chips et deux listes de boutons ; ajustement séparé des boutons toujours possible.
+Textures de section : vignettes Aucune, Grain, Points, Diagonales, Croisillons, Quadrillage et Ondulations ; couleur, opacité et taille réglables au-dessus du fond ou de l’image, sous le contenu.
+Fonds fusionnés : une seule texture continue provenant de la première section, avec conservation des réglages individuels lorsque la fusion est retirée.
+Icônes de boutons : bibliothèque ou médiathèque dans tous les champs bouton des sections/cartes et listes d’Identité ; choix Avant le texte ou Après le texte, avec compatibilité des anciennes icônes et des imports.
+Variante par bouton « Inversion par défaut » : couleurs de texte/fond échangées au repos selon le contexte réel, indépendamment du survol global ; contours remplis avec texte contrasté, clavier et boutons dynamiques pris en charge.

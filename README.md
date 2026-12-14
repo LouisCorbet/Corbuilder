@@ -135,3 +135,12 @@ Les sites et exports antérieurs reprennent automatiquement leurs polices : Clas
 Les H3 transformés en paragraphes gardent la police H3. Les titres fusionnés et les textes animés automatiques suivent leur niveau lorsqu’une nouvelle police est choisie. Les variantes de police explicitement définies dans Image Head restent prioritaires. Les exceptions d’anciens styles (certaines citations ou certains sous-titres) sont conservées jusqu’au premier choix de police pour le niveau concerné. Le choix du texte courant sert également de police de base aux menus, boutons et champs.
 
 Les tests propres à cette version se trouvent dans `tests/3.5.0/`.
+
+## Version 3.6.0
+
+- **Image Head → Identité → Texte** : choix visuels gauche, centré, droite. Sélectionner un choix aligne ensemble titres, texte, chips et listes de boutons ; leurs alignements restent modifiables séparément dans Identité → Boutons. Ces réglages concernent le bandeau des pages, pas la barre du logo et du menu.
+- **Identité → Style → Texture par-dessus le fond** : six motifs avec aperçu et une option sans texture. Couleur dans la palette, opacité 0–100 %, motif 16–128 px. Les textures sont locales, décoratives et n’interceptent pas les clics. Dans un groupe de fonds fusionnés, la texture de la première section couvre tout le groupe.
+- **Chaque champ bouton des sections/cartes**, y compris les deux listes d’Identité : icône de la bibliothèque ou de la médiathèque et choix de sa position avant/après le texte. Les anciennes icônes restent après le texte. Les restrictions de l’éditeur de contenu sont conservées ; les réglages de style et d’icône restent réservés à l’administrateur.
+- **Variante du bouton → Inversion par défaut** : inversion dès le repos des couleurs calculées dans le contexte réel du bouton. Pour un bouton contour, remplissage avec un texte contrasté. Le choix du survol reste indépendant. Une présentation de secours existe sans JavaScript pour les contextes standards ; le calcul exact des couleurs de contexte et les boutons dynamiques utilisent le script du thème.
+
+La 3.6.0 conserve les réglages des versions précédentes ; aucune texture ni inversion n’est activée automatiquement. Tests de cette version dans `tests/3.6.0/`.

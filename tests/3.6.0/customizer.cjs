@@ -1,0 +1,31 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH||undefined,args:['--no-sandbox'],headless:true});const page=await browser.newPage({viewport:{width:800,height:1200}});page.setDefaultTimeout(8000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const root=path.resolve(process.argv[2]),schema=JSON.parse(fs.readFileSync(path.join(process.argv[3],'schema.json'),'utf8')),icons=JSON.parse(fs.readFileSync(path.join(process.argv[3],'icons.json'),'utf8'));
+ await page.route('https://example.test/theme/**',route=>route.fulfill({body:fs.readFileSync(root+new URL(route.request().url()).pathname.replace('/theme','')),contentType:'image/svg+xml'}));
+ await page.setContent('<style>'+fs.readFileSync(root+'/assets/customizer.css','utf8')+'</style><div id="control"><div class="corbuilder-sections"><div class="corbuilder-sections__list"></div><button class="corbuilder-sections__toggle">Ajouter une section</button><div class="corbuilder-picker"></div></div></div>');
+ await page.addScriptTag({path:require.resolve('jquery')});
+ await page.evaluate(({schema,icons})=>{
+  const b={label:'Action',url:'/contact',icon_type:'none'};
+  window.current=JSON.stringify([{id:'hero',type:'hero',data:{title:'Bandeau',before_buttons:[{button:{...b}}],after_buttons:[{button:{...b,label:'Fin'}}]}}]);
+  function api(){return null}api.bind=(event,cb)=>{window.ready=cb};api.control={each:cb=>cb({container:jQuery('#control'),params:{type:'corbuilder_sections',context:'page'},deferred:{embedded:{done:fn=>fn()}},setting:{get:()=>window.current,set:v=>window.current=v,bind:()=>{}}})};
+  const media=()=>{let choose;return{on:(event,fn)=>choose=fn,state:()=>({get:()=>({first:()=>({toJSON:()=>({id:8})})})}),open:()=>choose()}};
+  media.attachment=()=>({get:k=>k==='url'?'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg"/>':null});window.wp={customize:api,media};
+  window.corbuilderData={schema,icons,restricted:false,pages:{},i18n:{identity:'Identité',identityText:'Texte',identityButtons:'Boutons',identityChips:'Chips',identityStyle:'Style',content:'Contenu',btnLabel:'Texte du bouton',btnUrl:'Lien',btnVariant:'Variante du bouton',variantDefault:'Selon le site',variantInverse:'Inversion par défaut',variantSolid:'Plein',variantOutline:'Contour',variantText:'Texte',icon:'Icône du bouton',iconNone:'Aucune',iconLibrary:'Bibliothèque',iconMedia:'Médiathèque',iconPosition:'Position de l’icône',iconBefore:'Avant le texte',iconAfter:'Après le texte',choose:'Choisir une image',change:'Changer',removeImg:'Retirer',iconImage:'Image de l’icône'}};
+  window.confirm=()=>true;
+ },{schema,icons});
+ await page.addScriptTag({path:root+'/assets/customizer.js'});await page.evaluate(()=>window.ready());
+ await page.locator('.corbuilder-sections__list > .corbuilder-item > .corbuilder-item__head > .corbuilder-item__toggle').click();
+ const alignment=page.locator('[data-field=head_align]');assert.equal(await alignment.locator('img').count(),3);
+ for(const a of ['right','center']){await alignment.locator(`button[title="${a==='right'?'À droite':'Centré'}"]`).click();const d=await page.evaluate(()=>JSON.parse(current)[0].data);assert.equal(d.head_align,a);assert.equal(d.before_buttons_align,a);assert.equal(d.after_buttons_align,a)}
+ await page.getByRole('button',{name:'Boutons',exact:true}).click();
+ const before=page.locator('[data-field=before_buttons]');await before.locator('.corbuilder-item__toggle').first().click();
+ const select=(container,label)=>container.locator('label').filter({has:page.locator('>span.corbuilder-label').filter({hasText:new RegExp('^'+label+'$')})}).locator('select');
+ await select(before,'Icône du bouton').selectOption('library');await before.locator('button[data-slug=star]').click();await select(before,'Position de l’icône').selectOption('before');await select(before,'Variante du bouton').selectOption('inverse');
+ const after=page.locator('[data-field=after_buttons]');await after.locator('.corbuilder-item__toggle').first().click();await select(after,'Icône du bouton').selectOption('media');await after.getByRole('button',{name:'Choisir une image',exact:true}).click();await select(after,'Variante du bouton').selectOption('inverse');
+ let d=await page.evaluate(()=>JSON.parse(current)[0].data);assert.equal(d.before_buttons[0].button.icon,'star');assert.equal(d.before_buttons[0].button.icon_position,'before');assert.equal(d.before_buttons[0].button.variant,'inverse');assert.equal(d.after_buttons[0].button.icon_media,8);assert.equal(d.after_buttons[0].button.variant,'inverse');
+ await page.getByRole('button',{name:'Style',exact:true}).click();const tex=page.locator('[data-field=bg_texture]');assert.equal(await tex.locator('img').count(),7);await tex.locator('button[title=Points]').click();
+ await page.locator('[data-field=bg_texture_opacity] input').evaluate(e=>{e.value=42;e.dispatchEvent(new Event('input',{bubbles:true}))});
+ d=await page.evaluate(()=>JSON.parse(current)[0].data);assert.equal(d.bg_texture,'dots');assert.equal(d.bg_texture_opacity,42);assert.deepEqual(errors,[]);
+ console.log('PASS: visual banner presets synchronize both action lists; library/media icons and inverse variants save in Identity; texture visual choices and opacity save');await browser.close();
+})().catch(e=>{console.error(e);process.exit(1)});
