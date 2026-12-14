@@ -172,3 +172,15 @@ Les titres regroupés gardent deux styles indépendants ; la conversion d’un H
 Image Head conserve ses anciens préréglages (y compris les graisses) et reçoit les choix supplémentaires de famille et de taille. « Comme le titre » suit également une nouvelle famille choisie localement. Les réglages laissés sur « Selon le thème » ne changent pas les pages existantes. Les éditeurs de contenu gardent leurs permissions existantes ; les réglages de style sont réservés aux administrateurs.
 
 Commandes et couverture de validation dans `tests/3.8.0/README.md`.
+
+## Version 3.9.0 : tailles des images et séparations
+
+Chaque image de contenu propose **Taille de l’image : Petite, Moyenne, Grande** à côté de son animation. Petite occupe 50 % de son emplacement, Moyenne 75 %, Grande garde le rendu actuel. Les images réduites sont centrées et leur emplacement dans la mise en page reste stable. Dans la bande défilante, la hauteur est réduite dans les mêmes proportions. La taille est indépendante de la résolution WordPress et de l’animation au scroll.
+
+Le choix existe sur Image + texte, l’image latérale d’Image Head, les images de cartes et listes sur un bord, l’équipe, les grilles, les galeries, les bandes défilantes et les images d’articles, y compris les miniatures du panneau latéral. Pour une galerie ou une liste automatique d’articles, il s’applique aux vignettes du groupe. Les images de fond et les icônes gardent leurs réglages dédiés.
+
+Dans **Panneau latéral → Style → Séparation avec la page**, choisir **Aucune**, **Ombre côté panneau**, **Ombre côté page** ou **Ligne**. La ligne utilise une couleur de la palette (blanc et noir inclus) et une épaisseur de 1 à 12 px. La séparation suit le bord commun à la page et au panneau, à gauche comme à droite, sur toute sa hauteur. Sur mobile, elle accompagne le volet ; les contrôles du volet restent accessibles. Aucune séparation supplémentaire n’est activée sur les configurations existantes.
+
+**Courbe inversée** complète les séparateurs par section et le choix global. Elle inverse le creux de la courbe existante et reste compatible avec les fonds fusionnés.
+
+Validation et commandes dans `tests/3.9.0/README.md`.
