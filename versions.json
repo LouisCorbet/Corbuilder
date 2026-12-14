@@ -2,6 +2,15 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.10.1",
+      "file": "corbuilder-3.10.1.zip",
+      "sha256": "f9f095b52af9dab2d19a5c9443145378985b4b2119321ddf159911f7fc186d76",
+      "date": "2026-12-14",
+      "notes": [
+        "Correction : détection effective des polices Custom Fonts 1.x et 2.x dans le catalogue de CorBuilder."
+      ]
+    },
+    {
       "version": "3.10.0",
       "file": "corbuilder-3.10.0.zip",
       "sha256": "837ccfe54141249cfe6b4966d1530d3f95da8289d269d103f90d467a02d115a4",

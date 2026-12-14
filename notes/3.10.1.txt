@@ -1,0 +1,1 @@
+Correction : détection effective des polices Custom Fonts 1.x et 2.x dans le catalogue de CorBuilder.
