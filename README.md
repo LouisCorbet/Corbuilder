@@ -144,3 +144,16 @@ Les tests propres à cette version se trouvent dans `tests/3.5.0/`.
 - **Variante du bouton → Inversion par défaut** : inversion dès le repos des couleurs calculées dans le contexte réel du bouton. Pour un bouton contour, remplissage avec un texte contrasté. Le choix du survol reste indépendant. Une présentation de secours existe sans JavaScript pour les contextes standards ; le calcul exact des couleurs de contexte et les boutons dynamiques utilisent le script du thème.
 
 La 3.6.0 conserve les réglages des versions précédentes ; aucune texture ni inversion n’est activée automatiquement. Tests de cette version dans `tests/3.6.0/`.
+
+
+## Version 3.7.0 : boutons, images et cartes
+
+Chaque bouton propose quatre variantes **Selon le thème / Plein / Contour / Texte uniquement**, puis un réglage indépendant **Couleur** : Par défaut, Principale, Secondaire, Accent, Fond clair, Fond sombre, Blanc, Noir. L’inversion devient une case séparée. Les boutons existants conservent leur aspect et leurs icônes ; les anciens exports restent lisibles.
+
+Chaque champ d’image de contenu dispose d’un choix d’animation au défilement : Aucune (par défaut), Carte 3D, Rotation légère, Avancée, Recul. Dans les galeries et les listes automatiques d’articles, le choix s’applique aux vignettes du groupe. Les cartes ont ce choix lorsque l’image est sur le bord ; les images de fond conservent leurs réglages dédiés. Les effets suivent le scroll dans les deux sens et respectent la préférence de réduction des animations du visiteur.
+
+Dans le Style de chaque carte, **Couleur de fond de la carte** est toujours disponible, indépendamment de **Couleur par-dessus l’image** et de son opacité. Le texte devient clair sur un fond sombre ; sans choix explicite, l’ancien rendu est conservé.
+
+Les quatre dispositions d’Appel à l’action se choisissent par vignettes. Image Head centre le bloc de titre lui-même. En alignement Centré, le titre et le sous-titre sont empilés pour garder le titre au centre ; les variantes texte + image centrent le texte dans leur colonne.
+
+Tests et commandes dans `tests/3.7.0/README.md`.

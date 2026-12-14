@@ -2,6 +2,19 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.7.0",
+      "file": "corbuilder-3.7.0.zip",
+      "sha256": "da045c96f57121381ce9fac33beef1857404049547c028188025cf29d047222d",
+      "date": "2026-12-14",
+      "notes": [
+        "Boutons : variante (selon thème, plein, contour, texte uniquement) et couleur (par défaut, cinq couleurs du thème, blanc, noir) indépendantes ; inversion proposée séparément, anciennes configurations conservées.",
+        "Images de contenu : animation liée au défilement, au choix Aucune, Carte 3D, Rotation légère, Avancée ou Recul. Réglages pour les images des sections, cartes, listes, équipes, galeries, bandeaux et images des articles ; images de fond et icônes exclues. Respect de la réduction des animations.",
+        "Cartes : fond propre indépendant du voile sur l’image, disponible sans image ou avec une image sur le bord ; couleur dans la palette, blanc ou noir, avec contraste automatique du texte.",
+        "Appel à l’action : choix de la disposition avec quatre aperçus visuels (Centrée, Sur une ligne, Encadré, Bandeau).",
+        "Image Head : centrage du bloc de titre et de son contenu ; le titre reste au centre du bandeau en disposition Centré, y compris avec un sous-titre auparavant réparti sur deux colonnes."
+      ]
+    },
+    {
       "version": "3.6.0",
       "file": "corbuilder-3.6.0.zip",
       "sha256": "e4b9eaf4be517c218fcb7f8d5d5d3723d25f6a53cb07f8b358f134715109c3b7",
