@@ -1,0 +1,4 @@
+Titres et sous-titres des sections et de chaque carte : choix indépendant de la police, de la taille et de la couleur, avec « Selon le thème » par défaut pour conserver les pages existantes.
+Dix familles de polices proposées ; Poppins et Playfair Display restent hébergées dans le thème. Tailles Petite, Moyenne, Grande et Très grande adaptatives, ou taille personnalisée de 10 à 160 px. Couleurs de la palette, blanc et noir.
+Image Head : réglages existants conservés, catalogue de polices et tailles complété ; titre et sous-titre restent personnalisables séparément, y compris regroupés et animés.
+Réglages disponibles aussi sur les intertitres des paragraphes, titres de documents, noms/postes de l’équipe, titres automatiques des articles et en-tête d’article. Les titres regroupés et les H3 transformés en paragraphes gardent leur apparence personnalisée.

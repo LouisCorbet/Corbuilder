@@ -157,3 +157,18 @@ Dans le Style de chaque carte, **Couleur de fond de la carte** est toujours disp
 Les quatre dispositions d’Appel à l’action se choisissent par vignettes. Image Head centre le bloc de titre lui-même. En alignement Centré, le titre et le sous-titre sont empilés pour garder le titre au centre ; les variantes texte + image centrent le texte dans leur colonne.
 
 Tests et commandes dans `tests/3.7.0/README.md`.
+
+
+## Version 3.8.0 : style de chaque titre et sous-titre
+
+Dans **Identité → Texte**, chaque section propose **Style du titre** et **Style du sous-titre**. Les mêmes menus sont disponibles dans chaque carte. La police, la taille et la couleur se choisissent indépendamment pour chaque texte.
+
+- Police : Selon le thème, Système, Poppins, Playfair Display, Arial, Verdana, Trebuchet MS, Georgia, Times New Roman, Courier New, Impact. Les deux polices web sont incluses et ne sont téléchargées par le navigateur que si elles sont utilisées.
+- Taille : Selon le thème, Petite, Moyenne, Grande, Très grande ou Personnalisée (10 à 160 px). Les quatre préréglages sont adaptatifs ; une valeur en pixels reste fixe.
+- Couleur : Selon le thème, cinq couleurs de la palette, Blanc ou Noir.
+
+Les titres regroupés gardent deux styles indépendants ; la conversion d’un H3 isolé en paragraphe conserve les attributs locaux. Les cartes d’articles automatiques ont un réglage commun **Style des titres des articles**, indépendant du titre de section. Les intertitres des paragraphes, titres des documents et noms/postes de l’équipe possèdent aussi leurs réglages. Le titre automatique de l’en-tête d’article est personnalisable.
+
+Image Head conserve ses anciens préréglages (y compris les graisses) et reçoit les choix supplémentaires de famille et de taille. « Comme le titre » suit également une nouvelle famille choisie localement. Les réglages laissés sur « Selon le thème » ne changent pas les pages existantes. Les éditeurs de contenu gardent leurs permissions existantes ; les réglages de style sont réservés aux administrateurs.
+
+Commandes et couverture de validation dans `tests/3.8.0/README.md`.
