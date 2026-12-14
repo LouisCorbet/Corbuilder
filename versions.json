@@ -2,6 +2,16 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.11.0",
+      "file": "corbuilder-3.11.0.zip",
+      "sha256": "df0b0050dc8ee6aea1ff791e7bdfa8d1d315c2447f4d31fcf4c785d2a0c81f5a",
+      "date": "2026-12-14",
+      "notes": [
+        "Le catalogue de polices utilise maintenant la bibliothèque native de polices WordPress (wp_font_family).",
+        "La détection et le raccord avec l’extension Custom Fonts ont été supprimés."
+      ]
+    },
+    {
       "version": "3.10.1",
       "file": "corbuilder-3.10.1.zip",
       "sha256": "f9f095b52af9dab2d19a5c9443145378985b4b2119321ddf159911f7fc186d76",

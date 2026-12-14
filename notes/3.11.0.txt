@@ -1,0 +1,2 @@
+Le catalogue de polices utilise maintenant la bibliothèque native de polices WordPress (wp_font_family).
+La détection et le raccord avec l’extension Custom Fonts ont été supprimés.
