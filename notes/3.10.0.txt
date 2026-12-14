@@ -1,0 +1,2 @@
+Les polices importées avec l’extension Custom Fonts sont automatiquement proposées dans les sélecteurs de police de CorBuilder.
+Le plugin Custom Fonts continue de gérer l’hébergement local et le chargement des fichiers ; CorBuilder réutilise ses familles et ses polices de secours.

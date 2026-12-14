@@ -2,6 +2,16 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.10.0",
+      "file": "corbuilder-3.10.0.zip",
+      "sha256": "837ccfe54141249cfe6b4966d1530d3f95da8289d269d103f90d467a02d115a4",
+      "date": "2026-12-14",
+      "notes": [
+        "Les polices importées avec l’extension Custom Fonts sont automatiquement proposées dans les sélecteurs de police de CorBuilder.",
+        "Le plugin Custom Fonts continue de gérer l’hébergement local et le chargement des fichiers ; CorBuilder réutilise ses familles et ses polices de secours."
+      ]
+    },
+    {
       "version": "3.9.0",
       "file": "corbuilder-3.9.0.zip",
       "sha256": "172af166b463fa7f96d714efa43003c05afa79b3cfb80e1639385a1703052b86",
