@@ -1,0 +1,3 @@
+Personnaliser → SEO des pages : réglages par page accessibles dans le Customizer, à côté de « Sections des pages ».
+Titre SEO, méta-description, titre et description de partage, image de partage et option noindex sont modifiables depuis l’aperçu du site.
+Les valeurs restent compatibles avec les métadonnées SEO existantes, l’écran d’édition WordPress et l’export/import CorBuilder.

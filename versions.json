@@ -2,6 +2,17 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.15.1",
+      "file": "corbuilder-3.15.1.zip",
+      "sha256": "a792a6094173ff61d8fdbc735ec44aa2ca763a041b07673526ad767502876bf6",
+      "date": "2026-12-16",
+      "notes": [
+        "Personnaliser → SEO des pages : réglages par page accessibles dans le Customizer, à côté de « Sections des pages ».",
+        "Titre SEO, méta-description, titre et description de partage, image de partage et option noindex sont modifiables depuis l’aperçu du site.",
+        "Les valeurs restent compatibles avec les métadonnées SEO existantes, l’écran d’édition WordPress et l’export/import CorBuilder."
+      ]
+    },
+    {
       "version": "3.15.0",
       "file": "corbuilder-3.15.0.zip",
       "sha256": "ec5a02b0a7a2720b5fa7969d67f4a13bc9ad284733d581f6d42de7d48c0d4348",
