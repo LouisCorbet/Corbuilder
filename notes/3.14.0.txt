@@ -1,0 +1,2 @@
+Nouvelle section FAQ : questions/réponses accessibles, présentes dans le HTML et balisées en Schema.org FAQPage.
+Export/import : les sections composant le corps des articles sont conservées et leurs images sont reconnectées après import.

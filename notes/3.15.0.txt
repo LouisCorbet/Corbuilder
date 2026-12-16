@@ -1,0 +1,5 @@
+SEO par page et article : titre pour les moteurs de recherche, méta-description, aperçu indicatif, contrôle noindex et options de partage Open Graph/X avec image dédiée.
+Données structurées automatiques WebSite et Organisation/LocalBusiness, plus Article pour les articles de blog.
+Fil d’Ariane facultatif à l’affichage et balisage BreadcrumbList associé.
+Les pages marquées noindex sont retirées du sitemap XML natif de WordPress. Les réglages SEO et images sont conservés par l’export/import.
+Détection de Yoast SEO, Rank Math, All in One SEO, SEOPress, The SEO Framework et Jetpack SEO pour éviter les balises SEO en double.
