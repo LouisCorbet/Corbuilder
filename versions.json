@@ -2,6 +2,15 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.15.2",
+      "file": "corbuilder-3.15.2.zip",
+      "sha256": "d59eea0bd90b8c331e8c89fb258042f5959351c58bf66fb562b3f21d54a70f07",
+      "date": "2026-12-16",
+      "notes": [
+        "Section FAQ : ajout d’un aperçu SVG illustrant son titre et ses accordéons de questions-réponses, dans le style des autres sections."
+      ]
+    },
+    {
       "version": "3.15.1",
       "file": "corbuilder-3.15.1.zip",
       "sha256": "a792a6094173ff61d8fdbc735ec44aa2ca763a041b07673526ad767502876bf6",

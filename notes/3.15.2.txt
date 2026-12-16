@@ -1,0 +1,1 @@
+Section FAQ : ajout d’un aperçu SVG illustrant son titre et ses accordéons de questions-réponses, dans le style des autres sections.
