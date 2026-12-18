@@ -6,6 +6,26 @@ affiche les versions disponibles et installe celle qu'on choisit, en remplaçant
 
 Le menu **Apparence → Versions** est inclus dans les archives récentes du thème. Une première installation manuelle du ZIP permet ensuite de recevoir les versions de ce dossier.
 
+## V4 bêta — CorBuilder Studio
+
+La préversion **4.0.0-beta.1** est disponible dans `corbuilder-4.0.0-beta.1.zip`.
+Elle part de la 3.15.2 et ajoute un écran **CorBuilder** dans l’administration WordPress pour composer les sections des pages.
+
+- Liste des sections, catalogue illustré avec recherche, ajout, duplication, montée/descente et suppression.
+- Édition par catégories : Contenu, Disposition, Apparence et Animations, avec les champs conditionnels et les éléments imbriqués existants.
+- Interface React via `wp-element`, API REST via `wp-api-fetch` et médiathèque native. Aucun paquet JavaScript supplémentaire à installer sur le site.
+- Un seul moteur de champs (`assets/section-fields.js`) et les mêmes schémas PHP pour Studio et le Customizer. Studio possède son propre conteneur et ses styles isolés ; il ne transforme pas les écrans WordPress par manipulation du DOM.
+- Données enregistrées dans les mêmes `theme_mods`, après validation par les fonctions existantes du thème. Les enregistrements s’appliquent directement au site ; le lien « Voir la page » affiche la dernière version enregistrée, sans aperçu des changements locaux.
+- Contrôle des permissions sur chaque route, authentification REST native par nonce, rejet des requêtes invalides et détection optimiste d’une version enregistrée différente de celle chargée. Les erreurs conservent les saisies locales.
+
+**Installation :** télécharger le ZIP, puis utiliser **Apparence → Thèmes → Ajouter un thème → Téléverser un thème**, sélectionner le ZIP et confirmer le remplacement de CorBuilder. Ouvrir ensuite **CorBuilder** dans le menu WordPress. Le thème ne migre pas les données vers un autre format. Revenir à la 3.15.2 reste possible avec son ZIP et les mêmes réglages.
+
+Cette bêta est volontaire : `versions.json` et les archives stables restent inchangés. Le générateur stable ignore les noms de préversion. Le sélecteur Versions des anciens thèmes n’accepte que les numéros `x.y.z` ; la première installation de la bêta se fait donc par téléversement du ZIP.
+
+**Périmètre de cette première bêta :** les sections des pages existantes listées par CorBuilder (jusqu’à 40 pages avec la configuration actuelle). Les réglages globaux, panneaux latéraux, modèles/corps d’articles et réglages SEO restent dans le Customizer, accessible depuis Studio. Les comptes « Éditeur de contenu » conservent leur interface et leurs restrictions existantes. Studio ne publie pas les pages en brouillon.
+
+Les tests et leurs limites sont documentés dans [`tests/4.0.0-beta.1/README.md`](tests/4.0.0-beta.1/README.md).
+
 ## Contenu
 
 ```

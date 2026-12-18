@@ -1,0 +1,6 @@
+V4 BÊTA : nouvelle interface CorBuilder Studio dans le menu CorBuilder de WordPress, réservée aux comptes autorisés à personnaliser le thème et à modifier la page.
+Sections des pages : liste ordonnée, catalogue illustré avec recherche, ajout, duplication, déplacement et suppression.
+Édition organisée en Contenu, Disposition, Apparence et Animations ; moteur de champs partagé avec le Customizer pour conserver les options existantes et la médiathèque.
+Enregistrement via l’API REST WordPress, validation côté serveur, détection des modifications intervenues depuis le chargement, avertissement en cas de départ avec des modifications non enregistrées et raccourci Ctrl/Cmd+S.
+Les données existantes et le rendu public sont conservés. Le Customizer reste accessible pour les réglages globaux, les panneaux latéraux, les modèles d’articles, le SEO et les comptes éditeurs de contenu.
+Installation volontaire par ZIP : cette préversion n’est pas ajoutée au catalogue stable versions.json et ne remplace pas automatiquement la version stable.
