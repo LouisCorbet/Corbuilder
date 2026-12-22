@@ -1,8 +1,0 @@
-Création de pages indépendantes depuis CorBuilder : titre, URL, copie des sections d’une page existante, brouillon et publication.
-Ensembles de pages : modèle de sections partagé, variables typées, tableau de données avec recherche, filtres et pagination.
-Chaque page possède son URL configurable et ses métadonnées SEO ; contrôle des conflits et redirections lors des changements d’adresse.
-Les pages générées sont regroupées sous une seule entrée par modèle dans « Sections des pages ».
-Modèle et données de travail distincts du contenu public ; prévisualisation par ligne et application explicite par lots reprenables.
-Import CSV avec association des colonnes et identifiants stables, export/import JSON des ensembles et compatibilité avec l’export/import complet du site.
-Détachement d’une page avec conservation de ses sections et de son URL, suppression d’un ensemble par lots.
-Préversion fondée sur la 3.15.2. La 4.0 bêta est retirée de la distribution. Installation initiale par téléversement du ZIP.
