@@ -2,6 +2,16 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.17.1",
+      "file": "corbuilder-3.17.1.zip",
+      "sha256": "1e6e0d062e483132caf9685bc8ff3e3a563dc0b858e5c7859b68bb65a1610ff6",
+      "date": "2026-12-23",
+      "notes": [
+        "Export HTML : correction du lien transmis à la gestion des pages, qui pouvait déclencher « Le lien suivi est expiré » au clic.",
+        "Le jeton de sécurité est conservé dans l’URL brute ; l’échappement HTML reste appliqué uniquement aux liens affichés dans du HTML."
+      ]
+    },
+    {
       "version": "3.17.0",
       "file": "corbuilder-3.17.0.zip",
       "sha256": "4d5622a8fbe41e7e702bb0e56e65335007ed0bade6cba6af85306bd3e7b5a761",

@@ -1,5 +1,13 @@
 # Corbuilder : dossier des versions
 
+## CorBuilder 3.17.1 — correction du lien d’export HTML
+
+Corrige le message « Le lien suivi est expiré » lors de l’ouverture de l’export depuis la gestion des pages. Installer la mise à jour puis recharger la gestion des pages.
+
+- [Archive installable](corbuilder-3.17.1.zip)
+- [Correctif et installation](releases/3.17.1/README.md)
+- [Vérifications](tests/3.17.1/README.md)
+
 ## CorBuilder 3.17.0 — export HTML d’une page
 
 La version **3.17.0** ajoute **Exporter en HTML** dans la gestion des pages, la personnalisation et la liste WordPress. Le fichier reprend la page enregistrée, avec ses styles et ressources intégrables. Les ressources externes restantes sont signalées ; les formulaires sont désactivés.

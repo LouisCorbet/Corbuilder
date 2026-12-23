@@ -1,0 +1,32 @@
+diff -rN -U0 a/corbuilder/functions.php b/corbuilder/functions.php
+--- a/corbuilder/functions.php	2026-12-23 10:33:07.764093485 +0100
++++ b/corbuilder/functions.php	2026-12-23 10:32:04.783263880 +0100
+@@ -4 +4 @@
+-define( 'CORBUILDER_VERSION', '3.17.0' );
++define( 'CORBUILDER_VERSION', '3.17.1' );
+diff -rN -U0 a/corbuilder/inc/changelog.php b/corbuilder/inc/changelog.php
+--- a/corbuilder/inc/changelog.php	2026-12-23 10:33:07.773631282 +0100
++++ b/corbuilder/inc/changelog.php	2026-12-23 10:32:04.784626705 +0100
+@@ -19,0 +20,3 @@
++		'3.17.1' => array(
++			array( 'fix', 'Export HTML : correction de l’URL transmise à la gestion des pages, qui pouvait provoquer « Le lien suivi est expiré » au clic.' ),
++		),
+diff -rN -U0 a/corbuilder/inc/html-export.php b/corbuilder/inc/html-export.php
+--- a/corbuilder/inc/html-export.php	2026-12-23 10:33:07.775325646 +0100
++++ b/corbuilder/inc/html-export.php	2026-12-23 10:32:04.783144444 +0100
+@@ -12 +12,2 @@
+-	return wp_nonce_url( add_query_arg( array( 'action' => 'corbuilder_html_export', 'post' => (int) $id ), admin_url( 'admin-post.php' ) ), 'corbuilder_html_export_' . (int) $id );
++	// Return a raw URL for JSON/DOM consumers; HTML callers escape it with esc_url().
++	return add_query_arg( array( 'action' => 'corbuilder_html_export', 'post' => (int) $id, '_wpnonce' => wp_create_nonce( 'corbuilder_html_export_' . (int) $id ) ), admin_url( 'admin-post.php' ) );
+diff -rN -U0 a/corbuilder/inc/page-series-admin.php b/corbuilder/inc/page-series-admin.php
+--- a/corbuilder/inc/page-series-admin.php	2026-12-23 10:33:07.775947411 +0100
++++ b/corbuilder/inc/page-series-admin.php	2026-12-23 10:32:04.784460561 +0100
+@@ -11 +11 @@
+-	echo '<div class="wrap cb-manager"><h1>Pages et ensembles CorBuilder <small>3.17.0</small></h1><p>Créez une page indépendante ou gérez des pages liées à un modèle commun.</p><div id="cb-page-manager" aria-live="polite">Chargement…</div></div>';
++	echo '<div class="wrap cb-manager"><h1>Pages et ensembles CorBuilder <small>3.17.1</small></h1><p>Créez une page indépendante ou gérez des pages liées à un modèle commun.</p><div id="cb-page-manager" aria-live="polite">Chargement…</div></div>';
+diff -rN -U0 a/corbuilder/style.css b/corbuilder/style.css
+--- a/corbuilder/style.css	2026-12-23 10:33:07.785225245 +0100
++++ b/corbuilder/style.css	2026-12-23 10:32:04.783841420 +0100
+@@ -5 +5 @@
+-Version: 3.17.0
++Version: 3.17.1

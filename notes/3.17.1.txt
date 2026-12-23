@@ -1,0 +1,2 @@
+Export HTML : correction du lien transmis à la gestion des pages, qui pouvait déclencher « Le lien suivi est expiré » au clic.
+Le jeton de sécurité est conservé dans l’URL brute ; l’échappement HTML reste appliqué uniquement aux liens affichés dans du HTML.
