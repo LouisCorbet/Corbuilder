@@ -1,5 +1,13 @@
 # Corbuilder : dossier des versions
 
+## CorBuilder 3.18.0 — exporter le site en HTML
+
+La **3.18.0** ajoute **Exporter tout le site en HTML** : ZIP des contenus publics, ressources communes regroupées, liens internes adaptés, progression et annulation. **L’export par page est conservé.**
+
+- [Archive installable](corbuilder-3.18.0.zip)
+- [Utilisation et limites](releases/3.18.0/README.md)
+- [Vérifications](tests/3.18.0/README.md)
+
 ## CorBuilder 3.17.1 — correction du lien d’export HTML
 
 Corrige le message « Le lien suivi est expiré » lors de l’ouverture de l’export depuis la gestion des pages. Installer la mise à jour puis recharger la gestion des pages.

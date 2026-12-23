@@ -1,0 +1,415 @@
+diff -rN -U0 a/corbuilder/assets/html-export.js b/corbuilder/assets/html-export.js
+--- a/corbuilder/assets/html-export.js	2026-12-23 10:51:49.994942267 +0100
++++ b/corbuilder/assets/html-export.js	2026-12-23 10:40:31.737515604 +0100
+@@ -4,16 +4,3 @@
+-	const configNode = document.getElementById('cb-export-config');
+-	if (!configNode) return;
+-	const config = JSON.parse(configNode.textContent);
+-	const start = document.getElementById('cb-export-start');
+-	const download = document.getElementById('cb-export-download');
+-	const status = document.getElementById('cb-export-status');
+-	const warningsList = document.getElementById('cb-export-warnings');
+-	let objectURL;
+-
+-	async function prepare() {
+-		start.disabled = true;
+-		download.hidden = true;
+-		warningsList.replaceChildren();
+-		status.textContent = 'Préparation de la page et de ses ressources…';
+-		const warnings = new Set(), cache = new Map();
+-		let totalBytes = 0;
++	async function exportPage(config, context = {}) {
++		const warnings = new Set(), cache = context.cache || new Map();
++		if (context.totalBytes == null) context.totalBytes = 0;
+@@ -29,0 +17 @@
++			if (context.signal?.aborted) throw new Error('Export annulé.');
+@@ -32,0 +21,2 @@
++				const abort = () => controller.abort();
++				context.signal?.addEventListener('abort', abort, { once: true });
+@@ -38,2 +28,2 @@
+-					totalBytes += blob.size;
+-					if (blob.size > MAX_RESOURCE || totalBytes > MAX_TOTAL) throw new Error('limite de taille atteinte');
++					context.totalBytes += blob.size;
++					if (blob.size > MAX_RESOURCE || context.totalBytes > MAX_TOTAL) throw new Error('limite de taille atteinte');
+@@ -41 +31 @@
+-				} finally { clearTimeout(timer); }
++				} finally { clearTimeout(timer); context.signal?.removeEventListener('abort', abort); }
+@@ -101 +91 @@
+-			['cb_html_source', '_wpnonce', 'preview', 'preview_id', 'preview_nonce'].forEach((key) => pageURL.searchParams.delete(key));
++			['cb_html_source', 'cb_html_site_source', '_wpnonce', 'preview', 'preview_id', 'preview_nonce'].forEach((key) => pageURL.searchParams.delete(key));
+@@ -176,0 +167,22 @@
++			if (context.signal?.aborted) throw new Error('Export annulé.');
++			return { html, warnings: Array.from(warnings) };
++		} finally {
++			// Do not retain every rendered HTML response while exporting a large site.
++			if (context.cache) cache.delete(config.source);
++		}
++	}
++	window.CorbuilderHTMLExport = { page: exportPage };
++	const configNode = document.getElementById('cb-export-config');
++	if (!configNode) return;
++	const config = JSON.parse(configNode.textContent);
++	if (config.mode === 'site') return;
++	const start = document.getElementById('cb-export-start');
++	const download = document.getElementById('cb-export-download');
++	const status = document.getElementById('cb-export-status');
++	const warningsList = document.getElementById('cb-export-warnings');
++	let objectURL;
++	async function prepare() {
++		start.disabled = true; download.hidden = true; warningsList.replaceChildren();
++		status.textContent = 'Préparation de la page et de ses ressources…';
++		try {
++			const { html, warnings } = await exportPage(config);
+@@ -179,3 +191 @@
+-			download.href = objectURL;
+-			download.download = config.filename;
+-			download.hidden = false;
++			download.href = objectURL; download.download = config.filename; download.hidden = false;
+@@ -183,4 +193,3 @@
+-			status.textContent = warnings.size ? 'Fichier prêt. Certaines fonctions ou ressources nécessitent le site : voir les précisions ci-dessous.' : 'Fichier prêt : les ressources de présentation ont été intégrées.';
+-		} catch (error) {
+-			status.textContent = 'Export impossible : ' + error.message;
+-		} finally { start.disabled = false; }
++			status.textContent = warnings.length ? 'Fichier prêt. Certaines fonctions ou ressources nécessitent le site : voir les précisions ci-dessous.' : 'Fichier prêt : les ressources de présentation ont été intégrées.';
++		} catch (error) { status.textContent = 'Export impossible : ' + error.message; }
++		finally { start.disabled = false; }
+diff -rN -U0 a/corbuilder/assets/html-site-export.js b/corbuilder/assets/html-site-export.js
+--- a/corbuilder/assets/html-site-export.js	1970-01-01 01:00:00.000000000 +0100
++++ b/corbuilder/assets/html-site-export.js	2026-12-23 10:50:59.467979385 +0100
+@@ -0,0 +1,202 @@
++/* Site orchestrator and standard ZIP (stored entries, UTF-8 filenames, no runtime dependency). */
++(function () {
++ 'use strict';
++ const MAX_URLS = 10000, MAX_ZIP = 200 * 1024 * 1024;
++ function keyURL(value, base) {
++  const u = new URL(value, base); u.hash = '';
++  for (const k of Array.from(u.searchParams.keys())) if (/^utm_/i.test(k) || ['fbclid','gclid'].includes(k)) u.searchParams.delete(k);
++  u.searchParams.sort();
++  u.pathname = u.pathname.replace(/%[a-f0-9]{2}/gi, v=>v.toUpperCase()).replace(/\/+$/, '') || '/';
++  return u.href;
++ }
++ function within(value, home) {
++  const u = new URL(value, home), h = new URL(home), root = h.pathname.replace(/\/+$/, '');
++  return u.origin === h.origin && (!root || u.pathname === root || u.pathname.startsWith(root + '/'));
++ }
++ function relativeFile(from, to) {
++  const left=from.split('/');left.pop();const right=to.split('/');
++  while(left.length && right.length && left[0]===right[0]){left.shift();right.shift();}
++  return [...left.map(()=>'..'),...right].map(part=>part==='..'?part:encodeURIComponent(part)).join('/');
++ }
++ function outputFile(url, home, fallback) {
++  const u=new URL(url,home), h=new URL(home);
++  if(u.search)return fallback;
++  const root=h.pathname.replace(/\/+$/,'');
++  const path=u.pathname.slice(root.length).replace(/^\/+|\/+$/g,'');
++  if(!path)return 'index.html';
++  try {
++   const segments=path.split('/').map(part=>decodeURIComponent(part));
++   if(segments.some(part=>!part || part==='.' || part==='..' || /[\\/<>:"|?*\x00-\x1f]/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part) || /[. ]$/.test(part)) || segments[0].toLowerCase()==='assets')return fallback;
++   if(!/\.html?$/i.test(segments.at(-1)))segments.push('index.html');
++   return segments.join('/');
++  } catch(_){return fallback;}
++ }
++ const crcTable = Array.from({length:256}, (_,n)=>{ for(let k=0;k<8;k++) n=n&1 ? 0xedb88320^(n>>>1) : n>>>1; return n>>>0; });
++ function crc32(bytes) { let crc=0xffffffff; for(const b of bytes) crc=crcTable[(crc^b)&255]^(crc>>>8); return (crc^0xffffffff)>>>0; }
++ function zip(files) {
++  if(files.size>65535) throw new Error('Trop de fichiers pour cette archive ZIP.');
++  const encoder=new TextEncoder(), chunks=[], central=[]; let offset=0, directorySize=0;
++  for(const [name,value] of files) {
++   if(/[\\\x00-\x1f<>:"|?*]/.test(name) || name.startsWith('/') || name.split('/').some(part=>!part || part==='..' || part==='.')) throw new Error('Nom de fichier ZIP invalide.');
++   const path=encoder.encode(name), bytes=typeof value==='string'?encoder.encode(value):value, crc=crc32(bytes);
++   const header=new Uint8Array(30+path.length), view=new DataView(header.buffer);
++   view.setUint32(0,0x04034b50,true);view.setUint16(4,20,true);view.setUint16(6,0x800,true);view.setUint16(12,(46<<9)|33,true);
++   view.setUint32(14,crc,true);view.setUint32(18,bytes.length,true);view.setUint32(22,bytes.length,true);view.setUint16(26,path.length,true);header.set(path,30);
++   const entry=new Uint8Array(46+path.length), cv=new DataView(entry.buffer);
++   cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x800,true);cv.setUint16(14,(46<<9)|33,true);
++   cv.setUint32(16,crc,true);cv.setUint32(20,bytes.length,true);cv.setUint32(24,bytes.length,true);cv.setUint16(28,path.length,true);cv.setUint32(42,offset,true);entry.set(path,46);
++   chunks.push(header,bytes);central.push(entry);offset+=header.length+bytes.length;directorySize+=entry.length;
++   if(offset+directorySize+22>MAX_ZIP) throw new Error('Le ZIP dépasse la limite de 200 Mo.');
++  }
++  const end=new Uint8Array(22), ev=new DataView(end.buffer);
++  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.size,true);ev.setUint16(10,files.size,true);ev.setUint32(12,directorySize,true);ev.setUint32(16,offset,true);
++  return new Blob([...chunks,...central,end],{type:'application/zip'});
++ }
++ function resources(files) {
++  const found=new Map(), styles=new Map();let serial=0, bytesTotal=0;
++  const extensions={'text/css':'css','text/javascript':'js','application/javascript':'js','image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/avif':'avif','image/svg+xml':'svg','image/x-icon':'ico','image/vnd.microsoft.icon':'ico','image/bmp':'bmp','font/woff2':'woff2','font/woff':'woff','font/ttf':'ttf','font/otf':'otf','application/font-woff':'woff','application/pdf':'pdf'};
++  function cssData(text) {
++   return text.replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]*))\s*\)/gi,(all,a,b,c)=>{
++    const value=a??b??c;
++    return /^data:/i.test(value)?'url("'+materialize(value,true)+'")':all;
++   });
++  }
++  function materialize(value, inCSS=false) {
++   const hashIndex=value.indexOf('#'), fragment=hashIndex<0?'':value.slice(hashIndex), data=hashIndex<0?value:value.slice(0,hashIndex);
++   if(!found.has(data)) {
++    const comma=data.indexOf(',');if(comma<0)return value;
++    const header=data.slice(5,comma), mime=header.split(';')[0].toLowerCase()||'text/plain';
++    const text= /;base64/i.test(header) ? atob(data.slice(comma+1)) : decodeURIComponent(data.slice(comma+1));
++    let bytes;
++    if(/;base64/i.test(header)){bytes=Uint8Array.from(text,c=>c.charCodeAt(0));}else{bytes=new TextEncoder().encode(text);}
++    const name='assets/resource-'+(++serial)+'.'+(extensions[mime]||'bin');found.set(data,name);
++    if(mime==='text/css') bytes=new TextEncoder().encode(cssData(new TextDecoder().decode(bytes)));
++    bytesTotal+=bytes.length;if(bytesTotal>MAX_ZIP)throw new Error('Les ressources dépassent la limite de 200 Mo.');
++    files.set(name,bytes);
++   }
++   const name=found.get(data);return (inCSS?name.slice(7):name)+fragment;
++  }
++  function reference(file,value) {
++   const result=materialize(value), split=result.indexOf('#');
++   return relativeFile(file,split<0?result:result.slice(0,split))+(split<0?'':result.slice(split));
++  }
++  function process(doc, file = 'index.html') {
++   for(const node of doc.querySelectorAll('[src],[href],[poster],[xlink\\:href]')) for(const attr of ['src','href','poster','xlink:href']) {
++    const value=node.getAttribute(attr);if(value && /^data:/i.test(value))node.setAttribute(attr,reference(file,value));
++   }
++   for(const node of doc.querySelectorAll('[style]')) {
++    const text=node.getAttribute('style').replace(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]*))\s*\)/gi,(all,a,b,c)=>{const v=a??b??c;return /^data:/i.test(v)?'url("'+reference(file,v)+'")':all;});
++    node.setAttribute('style',text);
++   }
++   for(const style of doc.querySelectorAll('style')) {
++    const raw=style.textContent;
++    if(!styles.has(raw)) {const name='assets/style-'+(++serial)+'.css';files.set(name,cssData(raw));styles.set(raw,name);}
++    const link=doc.createElement('link');link.rel='stylesheet';link.setAttribute('href',relativeFile(file,styles.get(raw)));
++    if(style.media)link.media=style.media;if(style.id)link.id=style.id;style.replaceWith(link);
++   }
++  }
++  return {process};
++ }
++ function rewrite(doc, routes, home, currentFile, warn) {
++  for(const anchor of doc.querySelectorAll('a[href],area[href]')) {
++   const raw=anchor.getAttribute('href');if(!raw || raw.startsWith('#') || !/^https?:/i.test(raw))continue;
++   const u=new URL(raw), target=routes.get(keyURL(u.href,home));
++   if(target)anchor.setAttribute('href',target.file===currentFile && u.hash ? u.hash : relativeFile(currentFile,target.file)+u.hash);
++   else if(within(u.href,home))warn('Lien conservé vers le site : '+u.href);
++  }
++ }
++ window.CorbuilderHTMLSite={zip,keyURL,within,resources,rewrite,relativeFile,outputFile};
++ const configNode=document.getElementById('cb-export-config');if(!configNode)return;
++ const config=JSON.parse(configNode.textContent);if(config.mode!=='site')return;
++ const start=document.getElementById('cb-export-start'),cancel=document.getElementById('cb-export-cancel'),download=document.getElementById('cb-export-download'),status=document.getElementById('cb-export-status'),progress=document.getElementById('cb-export-progress'),list=document.getElementById('cb-export-warnings');
++ let controller,objectURL,running=false;
++ cancel.addEventListener('click',()=>controller?.abort());
++ window.addEventListener('beforeunload',event=>{if(running){event.preventDefault();event.returnValue='';}});
++ function checkAbort(){if(controller.signal.aborted)throw new Error('Export annulé.');}
++ async function manifest(page) {
++  const u=new URL(config.endpoint);u.searchParams.set('page',page);
++  const abort=new AbortController(),onAbort=()=>abort.abort(),timer=setTimeout(()=>abort.abort(),30000);
++  controller.signal.addEventListener('abort',onAbort,{once:true});
++  try {
++   const response=await fetch(u.href,{credentials:'same-origin',headers:{'X-WP-Nonce':config.nonce},signal:abort.signal});
++   const data=await response.json();if(!response.ok)throw new Error(data.message||'Inventaire inaccessible.');return data;
++  } finally {clearTimeout(timer);controller.signal.removeEventListener('abort',onAbort);}
++ }
++ async function prepare() {
++  running=true;controller=new AbortController();start.disabled=true;cancel.hidden=false;download.hidden=true;progress.hidden=false;progress.removeAttribute('value');list.replaceChildren();
++  const files=new Map(),routes=new Map(),seen=new Set(),queue=[],warnings=new Set(),emitter=resources(files),pages=[];
++  const shared={cache:new Map(),signal:controller.signal},usedFiles=new Set(['lire-moi.txt','export-report.json']),usedDirs=new Set();let archiveSerial=0;
++  function conflicts(file) {
++   const path=file.toLowerCase();if(usedFiles.has(path)||usedDirs.has(path))return true;
++   const parts=path.split('/');parts.pop();
++   while(parts.length){if(usedFiles.has(parts.join('/')))return true;parts.pop();}
++   return false;
++  }
++  function add(item,optional=false) {
++   if(!within(item.url,config.home))return;
++   const key=keyURL(item.url,config.home);
++   let existing=routes.get(key);
++   if(!existing) {
++    if(seen.has(key))return;seen.add(key);
++    if(queue.length>=MAX_URLS)throw new Error('La limite de 10 000 adresses est atteinte.');
++    const fallback=item.file||'archive-'+(++archiveSerial)+'.html';
++    let file=outputFile(item.url,config.home,fallback);
++    if(conflicts(file)){do{file='content-'+(++archiveSerial)+'.html';}while(conflicts(file));}
++    usedFiles.add(file.toLowerCase());
++    const folders=file.toLowerCase().split('/');folders.pop();while(folders.length){usedDirs.add(folders.join('/'));folders.pop();}
++    existing={...item,url:new URL(item.url,config.home).href,file,optional};routes.set(key,existing);queue.push(existing);
++   }
++   for(const alias of item.aliases||[])if(within(alias,config.home))routes.set(keyURL(alias,config.home),existing);
++  }
++  try {
++   status.textContent='Inventaire des contenus publiés…';
++   for(let p=1;p<=26;p++) {checkAbort();const data=await manifest(p);for(const item of data.items)add(item);if(data.done)break;if(p===26)throw new Error('Inventaire trop volumineux.');}
++   for(let index=0;index<queue.length;index++) {
++    checkAbort();const item=queue[index];progress.max=queue.length;progress.value=index;
++    status.textContent='Page '+(index+1)+' / '+queue.length+' : '+(item.title||item.url);
++    const source=new URL(item.url);source.searchParams.set('cb_html_site_source','1');source.searchParams.set('_wpnonce',config.sourceNonce);
++    let output;
++    try {output=await window.CorbuilderHTMLExport.page({source:source.href,id:'site',theme:config.theme},shared);}
++    catch(error) {
++     checkAbort();if(!item.optional)throw new Error((item.title||item.url)+' : '+error.message);
++     for(const [key,value] of routes)if(value===item)routes.delete(key);
++     warnings.add('Pagination ou archive non exportée : '+item.url);continue;
++    }
++    const doc=new DOMParser().parseFromString(output.html,'text/html');
++    for(const a of doc.querySelectorAll('a.page-numbers[href], .navigation a[href], a.post-page-numbers[href], a[rel~="next"][href], a[rel~="prev"][href], a[rel~="author"][href]')) {
++     const raw=a.getAttribute('href');if(!raw || !/^https?:/i.test(raw) || !within(raw,config.home))continue;
++     const u=new URL(raw);
++     if(/\.(pdf|png|jpe?g|gif|webp|zip|mp4|mp3|xml)$/i.test(u.pathname))continue;
++     if(Array.from(u.searchParams.keys()).some(k=>!['page','paged','p','page_id','post_type','cat','tag','taxonomy','term','author','year','monthnum','day','m','name','pagename'].includes(k)))continue;
++     u.hash='';add({url:u.href,title:a.textContent.trim()},true);
++    }
++    for(const message of output.warnings)warnings.add(message);
++    emitter.process(doc,item.file);
++    files.set(item.file,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);
++    pages.push(item);
++    // Give progress and the cancel button time to paint between pages.
++    await new Promise(resolve=>setTimeout(resolve,0));
++   }
++   checkAbort();status.textContent='Adaptation des liens internes et préparation du ZIP…';
++   let rewrites=0;
++   for(const item of pages) {
++    checkAbort();
++    if(++rewrites%20===0)await new Promise(resolve=>setTimeout(resolve,0));
++    const doc=new DOMParser().parseFromString(files.get(item.file),'text/html');
++    rewrite(doc,routes,config.home,item.file,message=>warnings.add(message));
++    files.set(item.file,'<!DOCTYPE html>\n'+doc.documentElement.outerHTML);
++   }
++   const report={site:config.home,generatedAt:new Date().toISOString(),pages:pages.map(({url,file,title})=>({url,file,title})),warnings:Array.from(warnings)};
++   files.set('export-report.json',JSON.stringify(report,null,2));
++   files.set('LIRE-MOI.txt','Ouvrez index.html après avoir décompressé toute cette archive. Conservez le dossier assets à côté des fichiers HTML.\nVous pouvez aussi déposer le dossier complet sur un hébergement statique.\nLes permaliens simples sont conservés sous forme de dossiers contenant index.html. Les URL avec paramètres ou chemins non compatibles utilisent un fichier de remplacement. La correspondance figure dans export-report.json.\nLes formulaires et la recherche sont désactivés. Les services externes et ressources non intégrées nécessitent Internet.\nLes liens non exportés restent dirigés vers le site d’origine. Consultez export-report.json pour la liste des pages et les avertissements.\n');
++   const blob=zip(files);checkAbort();
++   if(objectURL)URL.revokeObjectURL(objectURL);objectURL=URL.createObjectURL(blob);
++   download.href=objectURL;download.download=config.filename;download.hidden=false;progress.value=progress.max;
++   status.textContent=pages.length+' pages exportées. ZIP prêt'+(warnings.size?' — consultez les avertissements et le rapport.':'.');
++   for(const message of Array.from(warnings).slice(0,100)) {const li=document.createElement('li');li.textContent=message;list.append(li);}
++   if(warnings.size>100){const li=document.createElement('li');li.textContent='La liste complète des avertissements figure dans export-report.json.';list.append(li);}
++  } catch(error) {status.textContent=controller.signal.aborted?'Export annulé. Vous pouvez relancer la préparation.':'Export impossible : '+error.message;progress.hidden=true;}
++  finally {running=false;start.disabled=false;cancel.hidden=true;shared.cache.clear();}
++ }
++ start.addEventListener('click',prepare);
++})();
+diff -rN -U0 a/corbuilder/functions.php b/corbuilder/functions.php
+--- a/corbuilder/functions.php	2026-12-23 10:51:49.996475863 +0100
++++ b/corbuilder/functions.php	2026-12-23 10:42:11.132870798 +0100
+@@ -4 +4 @@
+-define( 'CORBUILDER_VERSION', '3.17.1' );
++define( 'CORBUILDER_VERSION', '3.18.0' );
+@@ -20,0 +21 @@
++require_once get_template_directory() . '/inc/site-html-export.php';
+diff -rN -U0 a/corbuilder/inc/changelog.php b/corbuilder/inc/changelog.php
+--- a/corbuilder/inc/changelog.php	2026-12-23 10:51:50.009294367 +0100
++++ b/corbuilder/inc/changelog.php	2026-12-23 10:42:11.135869394 +0100
+@@ -19,0 +20,3 @@
++		'3.18.0' => array(
++			array( 'upgrade', 'Export du site public en ZIP HTML : pages, articles, archives et pagination, ressources communes regroupées, liens internes adaptés, progression et annulation. L’export par page reste disponible.' ),
++		),
+diff -rN -U0 a/corbuilder/inc/html-export.php b/corbuilder/inc/html-export.php
+--- a/corbuilder/inc/html-export.php	2026-12-23 10:51:50.011147494 +0100
++++ b/corbuilder/inc/html-export.php	2026-12-23 10:42:11.131984562 +0100
+@@ -37,0 +38 @@
++	if ( isset( $_GET['cb_html_site_source'] ) ) { corbuilder_html_site_source(); return; }
+diff -rN -U0 a/corbuilder/inc/page-series-admin.php b/corbuilder/inc/page-series-admin.php
+--- a/corbuilder/inc/page-series-admin.php	2026-12-23 10:51:50.011736881 +0100
++++ b/corbuilder/inc/page-series-admin.php	2026-12-23 10:42:11.135531807 +0100
+@@ -11 +11 @@
+-	echo '<div class="wrap cb-manager"><h1>Pages et ensembles CorBuilder <small>3.17.1</small></h1><p>Créez une page indépendante ou gérez des pages liées à un modèle commun.</p><div id="cb-page-manager" aria-live="polite">Chargement…</div></div>';
++	echo '<div class="wrap cb-manager"><h1>Pages et ensembles CorBuilder <small>3.18.0</small></h1><p>Créez une page indépendante ou gérez des pages liées à un modèle commun.</p><p><a class="button" target="_blank" rel="noopener" href="' . esc_url( corbuilder_html_site_url() ) . '">Exporter tout le site en HTML</a></p><div id="cb-page-manager" aria-live="polite">Chargement…</div></div>';
+diff -rN -U0 a/corbuilder/inc/site-html-export.php b/corbuilder/inc/site-html-export.php
+--- a/corbuilder/inc/site-html-export.php	1970-01-01 01:00:00.000000000 +0100
++++ b/corbuilder/inc/site-html-export.php	2026-12-23 10:51:28.165390921 +0100
+@@ -0,0 +1,98 @@
++<?php
++/** Public-site static export. Files are assembled locally in the administrator's browser. */
++defined( 'ABSPATH' ) || exit;
++
++function corbuilder_html_site_url() {
++	return add_query_arg( array( 'action' => 'corbuilder_html_site_export', '_wpnonce' => wp_create_nonce( 'corbuilder_html_site' ) ), admin_url( 'admin-post.php' ) );
++}
++function corbuilder_html_site_menu() { add_submenu_page( 'corbuilder-pages', 'Exporter le site en HTML', 'Export HTML du site', 'edit_theme_options', 'corbuilder-html-site', function () { echo '<div class="wrap"><h1>Exporter le site en HTML</h1><p><a class="button button-primary" target="_blank" rel="noopener" href="' . esc_url( corbuilder_html_site_url() ) . '">Préparer l’export HTML du site</a></p></div>'; } ); }
++add_action( 'admin_menu', 'corbuilder_html_site_menu', 20 );
++function corbuilder_html_site_permission() { return current_user_can( 'edit_theme_options' ); }
++
++/** A bounded, paginated inventory; never return drafts, private or protected content. */
++function corbuilder_html_site_manifest( $request ) {
++	$types = array_values( array_filter( array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ), 'is_post_type_viewable' ) );
++	$page = max( 1, absint( $request->get_param( 'page' ) ) );
++	$query = new WP_Query( array( 'post_type' => $types, 'post_status' => 'publish', 'has_password' => false, 'posts_per_page' => 200, 'paged' => $page, 'orderby' => 'ID', 'order' => 'ASC', 'meta_query' => array( array( 'key' => '_cb_preview_series', 'compare' => 'NOT EXISTS' ) ) ) );
++	if ( $query->found_posts > 5000 ) { return new WP_Error( 'cb_site_limit', 'Cet export est limité à 5 000 contenus publiés.', array( 'status' => 400 ) ); }
++	$items = array();
++	if ( 1 === $page ) { $items[] = array( 'url' => home_url( '/' ), 'file' => 'index.html', 'title' => get_bloginfo( 'name' ) ); }
++	foreach ( $query->posts as $post ) {
++		$aliases = array( add_query_arg( 'page' === $post->post_type ? 'page_id' : 'p', $post->ID, home_url( '/' ) ) );
++		$items[] = array( 'url' => get_permalink( $post ), 'file' => sanitize_key( $post->post_type ) . '-' . $post->ID . '.html', 'title' => $post->post_title, 'aliases' => $aliases );
++	}
++	$done = $page >= max( 1, (int) $query->max_num_pages );
++	if ( $done ) {
++		$blog = (int) get_option( 'page_for_posts' );
++		if ( $blog && 'publish' === get_post_status( $blog ) && ! get_post_field( 'post_password', $blog ) ) { $items[] = array( 'url' => get_permalink( $blog ), 'title' => 'Articles' ); }
++		foreach ( $types as $type ) {
++			$link = get_post_type_archive_link( $type );
++			if ( $link ) { $items[] = array( 'url' => $link, 'title' => 'Archives ' . $type ); }
++		}
++		$terms = get_terms( array( 'taxonomy' => get_taxonomies( array( 'public' => true ) ), 'hide_empty' => true, 'number' => 5001, 'orderby' => 'term_id' ) );
++		if ( is_wp_error( $terms ) ) { return $terms; }
++		if ( ! is_wp_error( $terms ) ) {
++			if ( count( $terms ) > 5000 ) { return new WP_Error( 'cb_term_limit', 'Cet export est limité à 5 000 archives de catégories et étiquettes.', array( 'status' => 400 ) ); }
++			foreach ( $terms as $term ) { $link = get_term_link( $term ); if ( ! is_wp_error( $link ) ) { $items[] = array( 'url' => $link, 'title' => $term->name ); } }
++		}
++	}
++	$response = new WP_REST_Response( array( 'items' => $items, 'done' => $done, 'total' => (int) $query->found_posts ), 200 );
++	$response->header( 'Cache-Control', 'no-store' );
++	return $response;
++}
++function corbuilder_html_site_routes() {
++	register_rest_route( 'corbuilder/v1', '/html-site/manifest', array( 'methods' => 'GET', 'callback' => 'corbuilder_html_site_manifest', 'permission_callback' => 'corbuilder_html_site_permission' ) );
++}
++add_action( 'rest_api_init', 'corbuilder_html_site_routes' );
++
++/** Logged-in administrators must see the public archive, without private posts. */
++function corbuilder_html_site_public_query( $query ) {
++	if ( isset( $_GET['cb_html_site_source'] ) && ! is_admin() && $query->is_main_query() ) {
++		$query->set( 'post_status', 'publish' );
++		$query->set( 'has_password', false );
++	}
++}
++add_action( 'pre_get_posts', 'corbuilder_html_site_public_query', 999 );
++
++/** Only normal public frontend queries may become static files. */
++function corbuilder_html_site_source() {
++	check_admin_referer( 'corbuilder_html_site' );
++	if ( ! corbuilder_html_site_permission() ) { wp_die( 'Export du site interdit.', '', array( 'response' => 403 ) ); }
++	$allowed = ! is_404() && ! is_search() && ! is_feed() && ! is_embed() && ! is_trackback();
++	if ( is_singular() ) {
++		$post = get_queried_object();
++		$allowed = $allowed && $post && 'publish' === $post->post_status && ! $post->post_password && is_post_type_viewable( $post->post_type ) && 'attachment' !== $post->post_type && ! get_post_meta( $post->ID, '_cb_preview_series', true );
++	} else { $allowed = $allowed && ( is_home() || is_archive() || is_front_page() ); }
++	if ( ! $allowed ) { wp_die( 'Cette adresse ne correspond pas à un contenu public exportable.', '', array( 'response' => 403 ) ); }
++	nocache_headers();
++	header( 'X-Robots-Tag: noindex, nofollow', true );
++	show_admin_bar( false );
++	remove_action( 'template_redirect', 'redirect_canonical' );
++	add_filter( 'body_class', function ( $classes ) { return array_values( array_diff( $classes, array( 'logged-in', 'admin-bar', 'customize-support' ) ) ); } );
++	add_action( 'wp_head', function () { echo '<meta name="corbuilder-html-source" content="site">'; }, 0 );
++}
++
++function corbuilder_html_site_screen() {
++	check_admin_referer( 'corbuilder_html_site' );
++	if ( ! corbuilder_html_site_permission() ) { wp_die( 'Export du site interdit.', '', array( 'response' => 403 ) ); }
++	nocache_headers();
++	header( 'Content-Type: text/html; charset=UTF-8' );
++	header( 'X-Robots-Tag: noindex, nofollow', true );
++	$config = array( 'mode' => 'site', 'home' => home_url( '/' ), 'endpoint' => rest_url( 'corbuilder/v1/html-site/manifest' ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'sourceNonce' => wp_create_nonce( 'corbuilder_html_site' ), 'theme' => get_template_directory_uri() . '/', 'filename' => sanitize_file_name( wp_parse_url( home_url(), PHP_URL_HOST ) ) . '-html.zip' );
++	?>
++	<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Exporter le site en HTML — CorBuilder</title>
++	<style>body{font:16px/1.6 system-ui,sans-serif;background:#f3f5fa;color:#192338;margin:0;padding:40px 20px}main{max-width:800px;margin:auto;background:#fff;border:1px solid #dfe4ef;border-radius:20px;padding:32px}h1{line-height:1.2}button,.download{font:inherit;background:#2059cc;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;display:inline-block}button:disabled{opacity:.55}a{color:#2059cc}[hidden]{display:none!important}#cb-export-warnings{overflow-wrap:anywhere;max-height:300px;overflow:auto}#cb-export-status{font-weight:600}progress{width:100%}</style></head>
++	<body><main><h1>Exporter tout le site en HTML</h1>
++	<p>L’archive ZIP contient l’accueil, les pages et articles publiés, les archives de catégories et étiquettes et la pagination liée. Les menus et liens entre les contenus exportés sont adaptés pour fonctionner depuis les fichiers HTML.</p>
++	<p>Les brouillons, pages privées, contenus protégés par mot de passe et modèles internes sont exclus. Les réglages utilisés sont les derniers enregistrés. L’export par page reste disponible séparément.</p>
++	<p>Les ressources communes sont regroupées dans un dossier <code>assets</code>. Les formulaires et la recherche restent désactivés. Les services externes et ressources non téléchargeables peuvent nécessiter Internet. Laissez cet onglet ouvert pendant la préparation.</p>
++	<button id="cb-export-start" type="button">Préparer le ZIP du site</button> <button id="cb-export-cancel" type="button" hidden>Annuler</button> <a class="download" id="cb-export-download" hidden>Télécharger le ZIP</a>
++	<p id="cb-export-status" role="status" aria-live="polite"></p><progress id="cb-export-progress" hidden></progress><ul id="cb-export-warnings"></ul>
++	<p>Après téléchargement, décompressez l’archive et ouvrez <code>index.html</code>, ou déposez le dossier complet sur un hébergement statique. Un rapport et la correspondance des URL sont inclus. Limites : 5 000 contenus, 10 000 adresses avec archives et pagination, 100 Mo de ressources lues et ZIP de 200 Mo maximum.</p>
++	<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=corbuilder-pages' ) ); ?>">Retour aux pages</a></p><noscript>Activez JavaScript pour préparer l’archive.</noscript></main>
++	<script id="cb-export-config" type="application/json"><?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?></script>
++	<script src="<?php echo esc_url( get_template_directory_uri() . '/assets/html-export.js?ver=' . CORBUILDER_VERSION ); ?>"></script><script src="<?php echo esc_url( get_template_directory_uri() . '/assets/html-site-export.js?ver=' . CORBUILDER_VERSION ); ?>"></script></body></html>
++	<?php
++	exit;
++}
++add_action( 'admin_post_corbuilder_html_site_export', 'corbuilder_html_site_screen' );
+diff -rN -U0 a/corbuilder/style.css b/corbuilder/style.css
+--- a/corbuilder/style.css	2026-12-23 10:51:50.023997783 +0100
++++ b/corbuilder/style.css	2026-12-23 10:42:11.134805297 +0100
+@@ -5 +5 @@
+-Version: 3.17.1
++Version: 3.18.0

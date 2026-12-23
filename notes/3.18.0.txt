@@ -1,0 +1,3 @@
+Export du site public en ZIP HTML depuis CorBuilder : accueil, pages et articles publiés, archives et pagination liée ; l’export par page reste disponible.
+Ressources communes regroupées dans assets, liens internes adaptés, permaliens simples conservés en dossiers index.html, progression, annulation et rapport inclus.
+Brouillons, contenus privés ou protégés exclus ; formulaires désactivés et ressources ou liens restant en ligne signalés.

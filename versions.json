@@ -2,6 +2,17 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.18.0",
+      "file": "corbuilder-3.18.0.zip",
+      "sha256": "8e11baa486b6117522995869b2ca3b62b8615aea0adea83d6079f458e85ebc7c",
+      "date": "2026-12-23",
+      "notes": [
+        "Export du site public en ZIP HTML depuis CorBuilder : accueil, pages et articles publiés, archives et pagination liée ; l’export par page reste disponible.",
+        "Ressources communes regroupées dans assets, liens internes adaptés, permaliens simples conservés en dossiers index.html, progression, annulation et rapport inclus.",
+        "Brouillons, contenus privés ou protégés exclus ; formulaires désactivés et ressources ou liens restant en ligne signalés."
+      ]
+    },
+    {
       "version": "3.17.1",
       "file": "corbuilder-3.17.1.zip",
       "sha256": "1e6e0d062e483132caf9685bc8ff3e3a563dc0b858e5c7859b68bb65a1610ff6",
