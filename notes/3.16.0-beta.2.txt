@@ -1,2 +1,0 @@
-Correction de l’aperçu de l’accueil : le routage des ensembles ne remplace plus la page d’accueil par une page du modèle.
-Protection identique pour les anciennes URL des ensembles afin de préserver la racine du site.

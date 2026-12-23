@@ -1,0 +1,4 @@
+Création et duplication de pages indépendantes depuis CorBuilder : brouillon, titre et URL modifiables, sections, panneau, contenu, image et réglages SEO conservés.
+Ensembles de pages : modèle partagé, variables, données par ligne, URL et SEO personnalisables, import CSV/JSON et traitement reprenable par lots.
+Sections des pages : les pages générées sont regroupées sous leur modèle avec prévisualisation par ligne.
+L’accueil conserve sa propre page dans l’aperçu du Customizer et sur le site public.

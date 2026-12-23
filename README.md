@@ -1,44 +1,18 @@
 # Corbuilder : dossier des versions
 
-## CorBuilder 3.16.0-beta.3 — duplication de pages
+## CorBuilder 3.16.0 — pages, ensembles et duplication
 
-La 3.16.0-beta.2 corrigée a été rétablie sur `main`. La bêta 3 ajoute **Dupliquer** dans **CorBuilder → Pages et ensembles**, ainsi que **Dupliquer cette page** dans le Customizer. La copie est un brouillon indépendant avec titre et URL modifiables, sections, panneau, contenu, image et réglages SEO conservés.
+La version **3.16.0** est disponible dans **Apparence → Versions**. Elle permet de créer une page, de la dupliquer en brouillon indépendant et de gérer des ensembles de pages avec variables. Elle conserve le correctif de l’aperçu de l’accueil.
 
-- [Archive installable](corbuilder-3.16.0-beta.3.zip)
-- [Utilisation et reconstruction](releases/3.16.0-beta.3/README.md)
-- [Vérifications](tests/3.16.0-beta.3/README.md)
+- [Archive installable](corbuilder-3.16.0.zip)
+- [Guide d’utilisation et reconstruction](releases/3.16.0/README.md)
+- [Vérifications et limites](tests/3.16.0/README.md)
 
 Ce dossier est un petit « serveur de versions » statique : rien à installer, juste des fichiers servis en HTTPS.
 Le menu **Versions** du thème Corbuilder (Apparence → Versions, réservé aux administrateurs) lit `versions.json`,
 affiche les versions disponibles et installe celle qu'on choisit, en remplaçant la version actuelle.
 
 Le menu **Apparence → Versions** est inclus dans les archives récentes du thème. Une première installation manuelle du ZIP permet ensuite de recevoir les versions de ce dossier.
-
-## Correctif 3.16 bêta 2 — aperçu de l’accueil
-
-`corbuilder-3.16.0-beta.2.zip` corrige le routage de la 3.16 bêta : l’URL racine n’est plus capturée par une page d’ensemble. L’accueil garde sa page dans l’aperçu du Customizer et sur le site public. Installation par téléversement et remplacement du thème ; aucun réimport de contenu nécessaire.
-
-Cette archive conserve les fonctionnalités de la 3.16 bêta 1. Elle est publiée séparément : le catalogue stable et les archives existantes restent inchangés. [Guide et construction reproductible](releases/3.16.0-beta.2/README.md) · [Tests et limites](tests/3.16.0-beta.2/README.md).
-
-## V4 bêta — CorBuilder Studio
-
-La préversion **4.0.0-beta.1** est disponible dans `corbuilder-4.0.0-beta.1.zip`.
-Elle part de la 3.15.2 et ajoute un écran **CorBuilder** dans l’administration WordPress pour composer les sections des pages.
-
-- Liste des sections, catalogue illustré avec recherche, ajout, duplication, montée/descente et suppression.
-- Édition par catégories : Contenu, Disposition, Apparence et Animations, avec les champs conditionnels et les éléments imbriqués existants.
-- Interface React via `wp-element`, API REST via `wp-api-fetch` et médiathèque native. Aucun paquet JavaScript supplémentaire à installer sur le site.
-- Un seul moteur de champs (`assets/section-fields.js`) et les mêmes schémas PHP pour Studio et le Customizer. Studio possède son propre conteneur et ses styles isolés ; il ne transforme pas les écrans WordPress par manipulation du DOM.
-- Données enregistrées dans les mêmes `theme_mods`, après validation par les fonctions existantes du thème. Les enregistrements s’appliquent directement au site ; le lien « Voir la page » affiche la dernière version enregistrée, sans aperçu des changements locaux.
-- Contrôle des permissions sur chaque route, authentification REST native par nonce, rejet des requêtes invalides et détection optimiste d’une version enregistrée différente de celle chargée. Les erreurs conservent les saisies locales.
-
-**Installation :** télécharger le ZIP, puis utiliser **Apparence → Thèmes → Ajouter un thème → Téléverser un thème**, sélectionner le ZIP et confirmer le remplacement de CorBuilder. Ouvrir ensuite **CorBuilder** dans le menu WordPress. Le thème ne migre pas les données vers un autre format. Revenir à la 3.15.2 reste possible avec son ZIP et les mêmes réglages.
-
-Cette bêta est volontaire : `versions.json` et les archives stables restent inchangés. Le générateur stable ignore les noms de préversion. Le sélecteur Versions des anciens thèmes n’accepte que les numéros `x.y.z` ; la première installation de la bêta se fait donc par téléversement du ZIP.
-
-**Périmètre de cette première bêta :** les sections des pages existantes listées par CorBuilder (jusqu’à 40 pages avec la configuration actuelle). Les réglages globaux, panneaux latéraux, modèles/corps d’articles et réglages SEO restent dans le Customizer, accessible depuis Studio. Les comptes « Éditeur de contenu » conservent leur interface et leurs restrictions existantes. Studio ne publie pas les pages en brouillon.
-
-Les tests et leurs limites sont documentés dans [`tests/4.0.0-beta.1/README.md`](tests/4.0.0-beta.1/README.md).
 
 ## Contenu
 

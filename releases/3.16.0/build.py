@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the beta from the unchanged beta 2 archive and a reviewable patch."""
+"""Rebuild the stable version from the unchanged 3.15.2 archive and a reviewable patch."""
 from pathlib import Path
 import hashlib
 import subprocess
@@ -7,11 +7,11 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[2]
-VERSION = '3.16.0-beta.3'
-BASE_SHA = 'c4c34aefc8f8c8296fe363a817c15dc2a756ecd7d6040114b1575be9475b793c'
-base = ROOT / 'corbuilder-3.16.0-beta.2.zip'
+VERSION = '3.16.0'
+BASE_SHA = 'd59eea0bd90b8c331e8c89fb258042f5959351c58bf66fb562b3f21d54a70f07'
+base = ROOT / 'corbuilder-3.15.2.zip'
 if hashlib.sha256(base.read_bytes()).hexdigest() != BASE_SHA:
-    raise SystemExit('The beta 2 base archive has changed.')
+    raise SystemExit('The 3.15.2 base archive has changed.')
 with tempfile.TemporaryDirectory(prefix='corbuilder-build-') as tmp:
     temp = Path(tmp)
     with zipfile.ZipFile(base) as archive:

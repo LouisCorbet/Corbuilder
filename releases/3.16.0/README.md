@@ -1,14 +1,24 @@
-# CorBuilder 3.16.0-beta.2
+# CorBuilder 3.16.0
 
-Base : archive 3.15.2, sans reprise de l’interface V4. Les archives stables et le catalogue stable restent inchangés.
+Version stable : création et duplication de pages, ensembles de pages avec variables, URL et SEO personnalisables. L’accueil conserve son routage WordPress dans l’aperçu et sur le site public.
 
-## Correctif de cette bêta
+## Installation
 
-L’aperçu de l’accueil et la navigation publique à la racine restent gérés par WordPress. La recherche d’une page d’ensemble ignore les chemins vides, y compris pour les anciennes URL : WordPress ignore un `meta_value` vide et pouvait ainsi retourner une page d’ensemble arbitraire.
+La version est disponible dans **Apparence → Versions**, après actualisation du catalogue. On peut aussi téléverser `corbuilder-3.16.0.zip` depuis **Apparence → Thèmes → Ajouter un thème**, puis confirmer le remplacement de CorBuilder. Fermer puis rouvrir le Customizer. Les données existantes sont conservées ; aucun réimport n’est nécessaire.
 
-Installation depuis la 3.16 bêta : téléverser `corbuilder-3.16.0-beta.2.zip` dans **Apparence → Thèmes → Ajouter un thème**, puis confirmer le remplacement de CorBuilder. Aucun import ni recréation de contenu n’est nécessaire. Fermer puis rouvrir le Customizer après l’installation.
+## Dupliquer une page
 
-L’archive est reconstruite depuis la 3.15.2 et le patch lisible de ce dossier. Par rapport à la bêta 1, seuls le garde du routage, la version dans `functions.php` et `style.css`, et l’historique changent. La V4 et le catalogue stable du dépôt ne sont pas modifiés.
+1. Ouvrir **CorBuilder → Pages et ensembles**.
+2. Rechercher la page puis cliquer sur **Dupliquer** dans sa ligne.
+3. Modifier le titre proposé (« Nom (copie) »). Laisser l’adresse vide pour obtenir une URL unique automatiquement, ou saisir une adresse libre.
+4. Cliquer sur **Dupliquer et composer**. Le Customizer ouvre les sections du nouveau brouillon.
+5. Enregistrer ses modifications, puis publier la nouvelle page quand elle est prête.
+
+Le raccourci **Dupliquer cette page** est également disponible dans **Personnaliser → Sections des pages → [page]**. Enregistrer avant de quitter le Customizer : la copie utilise les dernières données enregistrées. Ce raccourci fonctionne même si la page ne figure pas parmi les 25 premiers résultats de la gestion.
+
+La copie reprend les sections résolues, le panneau latéral, le contenu WordPress et son extrait, l’ordre, les paramètres de commentaires et de protection par mot de passe, le gabarit, l’image mise en avant et les réglages SEO CorBuilder. Les fichiers médias restent partagés. La copie est une page indépendante à la racine, en brouillon ; elle n’est ni ajoutée à un menu ni définie comme accueil. Les liens contenus dans les sections restent identiques. Les réglages SEO copiés peuvent être adaptés pour la nouvelle page.
+
+Les liens d’ensemble, routes personnalisées, anciennes URL, verrous et métadonnées d’extensions ne sont pas copiés. La fonctionnalité existante « Créer une page → Partir de » bénéficie aussi de cette copie plus complète.
 
 ## Créer une page indépendante
 
@@ -17,7 +27,7 @@ L’archive est reconstruite depuis la 3.15.2 et le patch lisible de ce dossier.
 3. Cliquer sur **Créer le brouillon et composer**. Le Customizer ouvre les sections de la nouvelle page.
 4. Composer et enregistrer les sections, puis utiliser **Publier cette page**. La publication et la mise en brouillon sont aussi disponibles dans la gestion des pages.
 
-Une page créée ici reste une page WordPress normale. La copie reprend les sections résolues et le panneau latéral, sans lien avec sa source. La page n’est pas ajoutée automatiquement à un menu.
+Une page créée ici reste une page WordPress normale. La copie reprend les sections résolues, le panneau latéral, le contenu, l’image et les réglages SEO, sans lien avec sa source. La page n’est pas ajoutée automatiquement à un menu.
 
 ## Créer un ensemble
 
@@ -58,14 +68,10 @@ Les traitements enregistrent leur progression. Après une coupure, rouvrir l’e
 
 **Détacher** fige les sections résolues dans une page indépendante et conserve son URL. Elle réapparaît dans « Sections des pages ». Supprimer un ensemble offre le choix de détacher ses pages ou de les mettre à la corbeille ; cette opération se fait également par lots.
 
-La sauvegarde WordPress reste nécessaire avant l’installation d’une bêta. Revenir à la 3.15.2 conserve les données stockées, mais cette ancienne version ne sait pas afficher les modèles ni résoudre leurs URL : ne pas considérer ce retour comme une désinstallation de la fonctionnalité. Les extensions de cache doivent être vérifiées sur le site réel ; un événement `corbuilder_series_page_updated` est disponible pour leur intégration.
+## Sauvegarde et reconstruction
 
-## Reconstruire le ZIP
+Conserver une sauvegarde WordPress avant mise à jour. La 3.15.2 ne sait pas afficher les ensembles ni résoudre leurs URL : revenir à cette version ne désinstalle pas ces données.
 
-Depuis la racine du dépôt :
+`python3 releases/3.16.0/build.py` reconstruit le ZIP déterministe depuis l’archive 3.15.2 inchangée et le patch lisible de ce dossier. Le catalogue `versions.json` référence la 3.16.0 comme dernière version stable.
 
-```sh
-python3 releases/3.16.0-beta.2/build.py
-```
-
-Le script vérifie l’archive 3.15.2, applique `theme.patch`, produit un ZIP déterministe et son fichier d’empreinte. Aucun paquet supplémentaire n’est requis sur le site WordPress.
+Voir `tests/3.16.0/README.md` pour les vérifications et leurs limites.
