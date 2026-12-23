@@ -6,6 +6,12 @@ affiche les versions disponibles et installe celle qu'on choisit, en remplaçant
 
 Le menu **Apparence → Versions** est inclus dans les archives récentes du thème. Une première installation manuelle du ZIP permet ensuite de recevoir les versions de ce dossier.
 
+## Correctif 3.16 bêta 2 — aperçu de l’accueil
+
+`corbuilder-3.16.0-beta.2.zip` corrige le routage de la 3.16 bêta : l’URL racine n’est plus capturée par une page d’ensemble. L’accueil garde sa page dans l’aperçu du Customizer et sur le site public. Installation par téléversement et remplacement du thème ; aucun réimport de contenu nécessaire.
+
+Cette archive conserve les fonctionnalités de la 3.16 bêta 1. Elle est publiée séparément : le catalogue stable et les archives existantes restent inchangés. [Guide et construction reproductible](releases/3.16.0-beta.2/README.md) · [Tests et limites](tests/3.16.0-beta.2/README.md).
+
 ## V4 bêta — CorBuilder Studio
 
 La préversion **4.0.0-beta.1** est disponible dans `corbuilder-4.0.0-beta.1.zip`.

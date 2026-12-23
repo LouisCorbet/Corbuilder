@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Rebuild the beta from the unchanged 3.15.2 archive and a reviewable patch."""
+from pathlib import Path
+import hashlib
+import subprocess
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+VERSION = '3.16.0-beta.2'
+BASE_SHA = 'd59eea0bd90b8c331e8c89fb258042f5959351c58bf66fb562b3f21d54a70f07'
+base = ROOT / 'corbuilder-3.15.2.zip'
+if hashlib.sha256(base.read_bytes()).hexdigest() != BASE_SHA:
+    raise SystemExit('The 3.15.2 base archive has changed.')
+with tempfile.TemporaryDirectory(prefix='corbuilder-build-') as tmp:
+    temp = Path(tmp)
+    with zipfile.ZipFile(base) as archive:
+        archive.extractall(temp)
+    subprocess.run(['patch', '--batch', '-p1', '-i', str(Path(__file__).with_name('theme.patch'))], cwd=temp, check=True)
+    target = ROOT / f'corbuilder-{VERSION}.zip'
+    with zipfile.ZipFile(target, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in sorted((temp / 'corbuilder').rglob('*')):
+            if not path.is_file():
+                continue
+            info = zipfile.ZipInfo(path.relative_to(temp).as_posix(), (2026, 12, 22, 12, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, path.read_bytes(), compresslevel=9)
+    sha = hashlib.sha256(target.read_bytes()).hexdigest()
+    target.with_suffix('.sha256').write_text(f'{sha}  {target.name}\n')
+    print(f'{target.name}: {target.stat().st_size} bytes, sha256 {sha}')
