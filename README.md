@@ -1,5 +1,13 @@
 # Corbuilder : dossier des versions
 
+## CorBuilder 3.16.0-beta.3 — duplication de pages
+
+La 3.16.0-beta.2 corrigée a été rétablie sur `main`. La bêta 3 ajoute **Dupliquer** dans **CorBuilder → Pages et ensembles**, ainsi que **Dupliquer cette page** dans le Customizer. La copie est un brouillon indépendant avec titre et URL modifiables, sections, panneau, contenu, image et réglages SEO conservés.
+
+- [Archive installable](corbuilder-3.16.0-beta.3.zip)
+- [Utilisation et reconstruction](releases/3.16.0-beta.3/README.md)
+- [Vérifications](tests/3.16.0-beta.3/README.md)
+
 Ce dossier est un petit « serveur de versions » statique : rien à installer, juste des fichiers servis en HTTPS.
 Le menu **Versions** du thème Corbuilder (Apparence → Versions, réservé aux administrateurs) lit `versions.json`,
 affiche les versions disponibles et installe celle qu'on choisit, en remplaçant la version actuelle.

@@ -1,0 +1,3 @@
+Action Dupliquer dans CorBuilder → Pages et ensembles et raccourci Dupliquer cette page dans le Customizer.
+Création d’un brouillon indépendant : sections, panneau latéral, contenu, image mise en avant, gabarit et réglages SEO conservés.
+Titre et URL modifiables ; URL unique automatique pour les copies successives.
