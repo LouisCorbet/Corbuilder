@@ -2,6 +2,17 @@
   "name": "Corbuilder",
   "versions": [
     {
+      "version": "3.17.0",
+      "file": "corbuilder-3.17.0.zip",
+      "sha256": "4d5622a8fbe41e7e702bb0e56e65335007ed0bade6cba6af85306bd3e7b5a761",
+      "date": "2026-12-23",
+      "notes": [
+        "Export HTML d’une page depuis Pages et ensembles, la personnalisation et les actions des pages WordPress.",
+        "Styles, images, fonds, polices et scripts de présentation du thème intégrés dans un fichier HTML ; ressources externes non intégrables signalées avant téléchargement.",
+        "Export des dernières données enregistrées sans publication des brouillons ; formulaires désactivés et liens vers les autres pages conservés sur le site."
+      ]
+    },
+    {
       "version": "3.16.0",
       "file": "corbuilder-3.16.0.zip",
       "sha256": "f63de48a3dc39d3182d0aad738d20408493ffcce17cebccd1b0877ee4fa9e15a",

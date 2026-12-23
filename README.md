@@ -1,5 +1,13 @@
 # Corbuilder : dossier des versions
 
+## CorBuilder 3.17.0 — export HTML d’une page
+
+La version **3.17.0** ajoute **Exporter en HTML** dans la gestion des pages, la personnalisation et la liste WordPress. Le fichier reprend la page enregistrée, avec ses styles et ressources intégrables. Les ressources externes restantes sont signalées ; les formulaires sont désactivés.
+
+- [Archive installable](corbuilder-3.17.0.zip)
+- [Utilisation et limites](releases/3.17.0/README.md)
+- [Vérifications](tests/3.17.0/README.md)
+
 ## CorBuilder 3.16.0 — pages, ensembles et duplication
 
 La version **3.16.0** est disponible dans **Apparence → Versions**. Elle permet de créer une page, de la dupliquer en brouillon indépendant et de gérer des ensembles de pages avec variables. Elle conserve le correctif de l’aperçu de l’accueil.

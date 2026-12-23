@@ -1,0 +1,360 @@
+diff -ruN a/corbuilder/assets/html-export.js b/corbuilder/assets/html-export.js
+--- a/corbuilder/assets/html-export.js	1970-01-01 01:00:00.000000000 +0100
++++ b/corbuilder/assets/html-export.js	2026-12-23 10:21:24.782362132 +0100
+@@ -0,0 +1,189 @@
++/* Static single-page export. The source HTML is parsed inertly: no page scripts run here. */
++(function () {
++	'use strict';
++	const configNode = document.getElementById('cb-export-config');
++	if (!configNode) return;
++	const config = JSON.parse(configNode.textContent);
++	const start = document.getElementById('cb-export-start');
++	const download = document.getElementById('cb-export-download');
++	const status = document.getElementById('cb-export-status');
++	const warningsList = document.getElementById('cb-export-warnings');
++	let objectURL;
++
++	async function prepare() {
++		start.disabled = true;
++		download.hidden = true;
++		warningsList.replaceChildren();
++		status.textContent = 'Préparation de la page et de ses ressources…';
++		const warnings = new Set(), cache = new Map();
++		let totalBytes = 0;
++		const MAX_RESOURCE = 20 * 1024 * 1024, MAX_TOTAL = 100 * 1024 * 1024;
++		const warn = (message) => warnings.add(message);
++		const absolute = (value, base) => {
++			try { return new URL(value, base).href; } catch (_) { return value; }
++		};
++		function safeURL(value, base) {
++			const url = absolute(value, base);
++			return /^(https?:|data:|mailto:|tel:|#)/i.test(url) ? url : '';
++		}
++		async function read(url) {
++			if (!cache.has(url)) cache.set(url, (async () => {
++				const controller = new AbortController();
++				const timer = setTimeout(() => controller.abort(), 20000);
++				try {
++					const response = await fetch(url, { credentials: new URL(url).origin === location.origin ? 'same-origin' : 'omit', signal: controller.signal });
++					if (!response.ok) throw new Error('HTTP ' + response.status);
++					if (Number(response.headers.get('content-length')) > MAX_RESOURCE) throw new Error('ressource trop volumineuse');
++					const blob = await response.blob();
++					totalBytes += blob.size;
++					if (blob.size > MAX_RESOURCE || totalBytes > MAX_TOTAL) throw new Error('limite de taille atteinte');
++					return { blob, url: response.url || url };
++				} finally { clearTimeout(timer); }
++			})());
++			return cache.get(url);
++		}
++		function dataURL(blob) {
++			return new Promise((resolve, reject) => {
++				const reader = new FileReader();
++				reader.onload = () => resolve(reader.result);
++				reader.onerror = reject;
++				reader.readAsDataURL(blob);
++			});
++		}
++		async function asset(value, base) {
++			if (!value || /^(data:|#)/i.test(value)) return value;
++			const url = safeURL(value, base);
++			if (!/^https?:/i.test(url)) return '';
++			try {
++				// SVG fragments (icons) must remain outside the encoded file.
++				const parsed = new URL(url), hash = parsed.hash;
++				parsed.hash = '';
++				return await dataURL((await read(parsed.href)).blob) + hash;
++			} catch (_) {
++				warn('Ressource conservée en ligne (accès ou taille) : ' + url);
++				return url;
++			}
++		}
++		async function replaceAsync(text, pattern, transform) {
++			const matches = Array.from(text.matchAll(pattern));
++			// Sequential to bound memory and concurrent network requests on large pages.
++			let result = '', offset = 0;
++			for (const match of matches) {
++				result += text.slice(offset, match.index) + await transform(match);
++				offset = match.index + match[0].length;
++			}
++			return result + text.slice(offset);
++		}
++		async function css(text, base, ancestors = []) {
++			// Inline imports recursively, keeping media/layer conditions on their original @import.
++			text = await replaceAsync(text, /@import\s+(?:url\(\s*['"]?([^'"\s)]+)['"]?\s*\)|['"]([^'"]+)['"])([^;]*);/gi, async (m) => {
++				const url = safeURL(m[1] || m[2], base);
++				if (!url || ancestors.includes(url) || ancestors.length >= 12) { warn('Import CSS circulaire ou trop profond ignoré.'); return ''; }
++				try {
++					const resource = await read(url);
++					const content = await css(await resource.blob.text(), resource.url, ancestors.concat(url));
++					if (!m[3].trim()) return content;
++					return '@import url("' + await dataURL(new Blob([content], { type: 'text/css' })) + '")' + m[3] + ';';
++				} catch (_) { warn('Feuille CSS conservée en ligne : ' + url); return '@import url("' + url.replace(/"/g, '%22') + '")' + m[3] + ';'; }
++			});
++			return replaceAsync(text, /url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]*))\s*\)/gi, async (m) => {
++				const value = m[1] ?? m[2] ?? m[3];
++				return 'url("' + (await asset(value, base)).replace(/"/g, '%22') + '")';
++			});
++		}
++		try {
++			const source = await read(config.source);
++			const doc = new DOMParser().parseFromString(await source.blob.text(), 'text/html');
++			if (doc.querySelector('meta[name="corbuilder-html-source"]')?.content !== String(config.id)) {
++				throw new Error('La page demandée n’a pas pu être chargée. Reconnectez-vous à WordPress puis relancez l’export depuis la page.');
++			}
++			const pageURL = new URL(source.url);
++			['cb_html_source', '_wpnonce', 'preview', 'preview_id', 'preview_nonce'].forEach((key) => pageURL.searchParams.delete(key));
++			const base = absolute(doc.querySelector('base[href]')?.getAttribute('href') || pageURL.href, pageURL.href);
++			doc.querySelectorAll('base, #wpadminbar, #wp-auth-check-wrap, meta[name="corbuilder-html-source"], meta[http-equiv], link[rel="edituri"], link[rel="https://api.w.org/"], link[rel="shortlink"]').forEach((n) => n.remove());
++			doc.body.classList.remove('logged-in', 'admin-bar', 'customize-support');
++			// Keep CorBuilder's presentation scripts. Drop analytics, plugin/runtime endpoints and user data.
++			for (const script of doc.querySelectorAll('script')) {
++				if (script.type === 'application/ld+json') continue;
++				const src = script.getAttribute('src');
++				if (!src || !absolute(src, base).startsWith(config.theme)) { script.remove(); continue; }
++				try {
++					const resource = await read(absolute(src, base));
++					script.src = await dataURL(new Blob([await resource.blob.text()], { type: 'text/javascript' }));
++					script.removeAttribute('integrity'); script.removeAttribute('crossorigin'); script.removeAttribute('nonce');
++				} catch (_) { script.src = absolute(src, base); warn('Script du thème conservé en ligne : ' + script.src); }
++			}
++			for (const link of doc.querySelectorAll('link[href]')) {
++				const href = link.getAttribute('href');
++				if (link.rel === 'stylesheet') {
++					try {
++						const resource = await read(absolute(href, base));
++						const style = doc.createElement('style');
++						if (link.media) style.media = link.media;
++						style.textContent = (await css(await resource.blob.text(), resource.url)).replace(/<\/style/gi, '\\3c /style');
++						link.replaceWith(style);
++					} catch (_) { link.href = absolute(href, base); warn('Feuille CSS conservée en ligne : ' + link.href); }
++				} else if (/(^|\s)(icon|apple-touch-icon)(\s|$)/.test(link.rel)) {
++					link.href = await asset(href, base);
++				} else { link.remove(); }
++			}
++			// Existing inline styles also reference theme textures, backgrounds and local fonts.
++			for (const style of doc.querySelectorAll('style')) style.textContent = (await css(style.textContent, base)).replace(/<\/style/gi, '\\3c /style');
++			for (const node of doc.querySelectorAll('[style]')) node.setAttribute('style', await css(node.getAttribute('style'), base));
++			for (const img of doc.querySelectorAll('img')) {
++				img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.removeAttribute('loading');
++				if (img.getAttribute('src')) img.setAttribute('src', await asset(img.getAttribute('src'), base));
++			}
++			doc.querySelectorAll('picture source').forEach((n) => n.remove());
++			for (const node of doc.querySelectorAll('video[poster], input[type="image"][src], svg image, svg use')) {
++				for (const attr of ['poster', 'src', 'href', 'xlink:href']) if (node.hasAttribute(attr)) node.setAttribute(attr, await asset(node.getAttribute(attr), base));
++			}
++			for (const anchor of doc.querySelectorAll('a[href], area[href]')) {
++				const href = anchor.getAttribute('href');
++				if (anchor.hasAttribute('data-corbuilder-lightbox')) { anchor.setAttribute('href', await asset(href, base)); continue; }
++				if (href.startsWith('#')) continue;
++				const url = safeURL(href, base);
++				const target = new URL(url || pageURL.href, pageURL.href);
++				// An explicit link to this page's fragment should also work from disk.
++				anchor.setAttribute('href', target.origin === pageURL.origin && target.pathname === pageURL.pathname && target.search === pageURL.search && target.hash ? target.hash : url);
++			}
++			for (const map of doc.querySelectorAll('.map[data-src]')) {
++				map.setAttribute('data-src', safeURL(map.getAttribute('data-src'), base));
++				warn('La page contient des médias ou services externes qui nécessitent Internet.');
++			}
++			for (const node of doc.querySelectorAll('iframe[src], video[src], audio[src], source[src], embed[src], object[data]')) {
++				const attr = node.hasAttribute('data') ? 'data' : 'src';
++				node.setAttribute(attr, safeURL(node.getAttribute(attr), base));
++				warn('La page contient des médias ou services externes qui nécessitent Internet.');
++			}
++			for (const form of doc.querySelectorAll('form')) {
++				form.removeAttribute('action'); form.removeAttribute('method');
++				form.setAttribute('onsubmit', 'return false');
++				form.querySelectorAll('input[type="hidden"]').forEach((n) => n.remove());
++				form.querySelectorAll('button, input[type="submit"], input[type="image"]').forEach((n) => { n.disabled = true; n.removeAttribute('formaction'); });
++				const message = doc.createElement('p');
++				message.textContent = 'Formulaire indisponible dans cette version HTML. Consultez le site pour l’utiliser.';
++				form.append(message);
++				warn('Les formulaires et la recherche sont désactivés dans le fichier HTML.');
++			}
++			for (const node of doc.querySelectorAll('*')) {
++				for (const attr of Array.from(node.attributes)) {
++					if (/^on/i.test(attr.name) && !(node.tagName === 'FORM' && attr.name === 'onsubmit')) node.removeAttribute(attr.name);
++					if (attr.name === 'nonce') node.removeAttribute(attr.name);
++				}
++			}
++			// Scripts execute when opening the file, after styles and markup are available.
++			const html = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
++			if (objectURL) URL.revokeObjectURL(objectURL);
++			objectURL = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
++			download.href = objectURL;
++			download.download = config.filename;
++			download.hidden = false;
++			for (const message of warnings) { const li = document.createElement('li'); li.textContent = message; warningsList.append(li); }
++			status.textContent = warnings.size ? 'Fichier prêt. Certaines fonctions ou ressources nécessitent le site : voir les précisions ci-dessous.' : 'Fichier prêt : les ressources de présentation ont été intégrées.';
++		} catch (error) {
++			status.textContent = 'Export impossible : ' + error.message;
++		} finally { start.disabled = false; }
++	}
++	start.addEventListener('click', prepare);
++})();
+diff -ruN a/corbuilder/assets/page-manager.js b/corbuilder/assets/page-manager.js
+--- a/corbuilder/assets/page-manager.js	2026-12-23 10:24:16.802763822 +0100
++++ b/corbuilder/assets/page-manager.js	2026-12-23 10:17:47.002196398 +0100
+@@ -253,6 +253,7 @@
+ 							'td',
+ 							{ class: 'cb-actions' },
+ 							link('Sections', p.edit),
++							p.htmlExport ? h('a', { class: 'button', href: p.htmlExport, target: '_blank', rel: 'noopener' }, 'Exporter en HTML') : null,
+ 							button('Dupliquer', () => pageDialog(r.pages, p)),
+ 							link('Voir', p.url),
+ 							button(p.status === 'publish' ? 'Mettre en brouillon' : 'Publier', () =>
+diff -ruN a/corbuilder/functions.php b/corbuilder/functions.php
+--- a/corbuilder/functions.php	2026-12-23 10:24:16.804103905 +0100
++++ b/corbuilder/functions.php	2026-12-23 10:17:46.999566586 +0100
+@@ -1,7 +1,7 @@
+ <?php
+ defined( 'ABSPATH' ) || exit;
+ 
+-define( 'CORBUILDER_VERSION', '3.16.0' );
++define( 'CORBUILDER_VERSION', '3.17.0' );
+ 
+ require_once get_template_directory() . '/inc/helpers.php';
+ require_once get_template_directory() . '/inc/image-motion.php';
+@@ -17,6 +17,7 @@
+ require_once get_template_directory() . '/inc/post-sections.php';
+ require_once get_template_directory() . '/inc/seo.php';
+ require_once get_template_directory() . '/inc/page-series.php';
++require_once get_template_directory() . '/inc/html-export.php';
+ require_once get_template_directory() . '/inc/panels.php';
+ require_once get_template_directory() . '/inc/duplicate-post.php';
+ require_once get_template_directory() . '/inc/customizer.php';
+diff -ruN a/corbuilder/inc/changelog.php b/corbuilder/inc/changelog.php
+--- a/corbuilder/inc/changelog.php	2026-12-23 10:24:16.813003322 +0100
++++ b/corbuilder/inc/changelog.php	2026-12-23 10:17:47.002352918 +0100
+@@ -17,6 +17,9 @@
+    sans présenter les corrections de préparation comme des défauts d'une version précédente. */
+ function corbuilder_changelog() {
+ 	return array(
++		'3.17.0' => array(
++			array( 'upgrade', 'Export HTML d’une page depuis la gestion des pages, WordPress ou la personnalisation : styles, scripts du thème, images et polices intégrés ; ressources externes non intégrables signalées et formulaires désactivés.' ),
++		),
+ 		'3.16.0' => array(
+ 			array( 'upgrade', 'Création et duplication de pages indépendantes depuis CorBuilder : brouillon, titre et URL modifiables, sections, panneau, contenu, image et réglages SEO conservés.' ),
+ 			array( 'upgrade', 'Ensembles de pages : modèle partagé, variables, données par ligne, URL et SEO personnalisables, import CSV et traitement reprenable par lots.' ),
+diff -ruN a/corbuilder/inc/html-export.php b/corbuilder/inc/html-export.php
+--- a/corbuilder/inc/html-export.php	1970-01-01 01:00:00.000000000 +0100
++++ b/corbuilder/inc/html-export.php	2026-12-23 10:22:59.193728966 +0100
+@@ -0,0 +1,75 @@
++<?php
++/** Single-page static HTML export. No settings or publication state are changed. */
++defined( 'ABSPATH' ) || exit;
++
++function corbuilder_html_export_allowed( $post ) {
++	return $post && 'page' === $post->post_type
++		&& ! in_array( $post->post_status, array( 'trash', 'auto-draft', 'inherit' ), true )
++		&& ! get_post_meta( $post->ID, '_cb_preview_series', true )
++		&& current_user_can( 'edit_theme_options' ) && current_user_can( 'edit_post', $post->ID );
++}
++function corbuilder_html_export_url( $id ) {
++	return wp_nonce_url( add_query_arg( array( 'action' => 'corbuilder_html_export', 'post' => (int) $id ), admin_url( 'admin-post.php' ) ), 'corbuilder_html_export_' . (int) $id );
++}
++function corbuilder_html_export_row_action( $actions, $post ) {
++	if ( corbuilder_html_export_allowed( $post ) ) {
++		$actions['corbuilder_html_export'] = '<a target="_blank" rel="noopener" href="' . esc_url( corbuilder_html_export_url( $post->ID ) ) . '">Exporter en HTML</a>';
++	}
++	return $actions;
++}
++add_filter( 'page_row_actions', 'corbuilder_html_export_row_action', 20, 2 );
++
++/** Validate before rendering, including for drafts/private pages. Never publish to export. */
++function corbuilder_html_export_check( $id ) {
++	check_admin_referer( 'corbuilder_html_export_' . $id );
++	$post = get_post( $id );
++	if ( ! corbuilder_html_export_allowed( $post ) ) {
++		wp_die( 'Cette page ne peut pas être exportée avec ce compte.', '', array( 'response' => 403 ) );
++	}
++	if ( $post->post_password ) {
++		wp_die( 'Retirez le mot de passe de la page avant de l’exporter : un fichier HTML ne conserve pas cette protection.', '', array( 'response' => 400 ) );
++	}
++	return $post;
++}
++
++/** The source request uses the normal frontend and its saved settings, without admin UI. */
++function corbuilder_html_export_source() {
++	if ( ! isset( $_GET['cb_html_source'] ) ) { return; }
++	$id = absint( $_GET['cb_html_source'] );
++	corbuilder_html_export_check( $id );
++	nocache_headers();
++	header( 'X-Robots-Tag: noindex, nofollow', true );
++	show_admin_bar( false );
++	remove_action( 'template_redirect', 'redirect_canonical' );
++	add_filter( 'body_class', function ( $classes ) { return array_values( array_diff( $classes, array( 'logged-in', 'admin-bar', 'customize-support' ) ) ); } );
++	add_action( 'wp_head', function () use ( $id ) {
++		if ( get_queried_object_id() !== $id ) { return; }
++		echo '<meta name="corbuilder-html-source" content="' . (int) $id . '">';
++	}, 0 );
++}
++add_action( 'template_redirect', 'corbuilder_html_export_source', -100 );
++
++function corbuilder_html_export_screen() {
++	$id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
++	$post = corbuilder_html_export_check( $id );
++	nocache_headers();
++	header( 'Content-Type: text/html; charset=UTF-8' );
++	header( 'X-Robots-Tag: noindex, nofollow', true );
++	$source = add_query_arg( array( 'cb_html_source' => $id, '_wpnonce' => wp_create_nonce( 'corbuilder_html_export_' . $id ) ), corbuilder_page_preview_url( $post ) );
++	$config = array( 'source' => $source, 'id' => $id, 'filename' => ( $post->post_name ? sanitize_file_name( $post->post_name ) : 'page-' . $id ) . '.html', 'theme' => get_template_directory_uri() . '/' );
++	?>
++	<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Exporter en HTML — CorBuilder</title>
++	<style>body{font:16px/1.6 system-ui,sans-serif;background:#f3f5fa;color:#192338;margin:0;padding:40px 20px}main{max-width:760px;margin:auto;background:#fff;border:1px solid #dfe4ef;border-radius:20px;padding:32px}h1{line-height:1.2}button,.download{font:inherit;background:#2059cc;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;display:inline-block}button:disabled{opacity:.55;cursor:wait}a{color:#2059cc}#cb-export-warnings{overflow-wrap:anywhere}#cb-export-status{font-weight:600}.download[hidden]{display:none}</style></head>
++	<body><main><h1>Exporter en HTML</h1><h2><?php echo esc_html( $post->post_title ); ?></h2>
++	<p>Le fichier reprend la dernière version enregistrée, avec l’en-tête et le pied de page. Enregistrez vos changements dans la personnalisation avant de lancer l’export.</p>
++	<p>Les styles, images et polices accessibles sont intégrés. Les liens vers les autres pages restent sur le site. Les formulaires sont désactivés ; les cartes, vidéos et autres services externes peuvent nécessiter Internet. Seuls les scripts de présentation du thème sont inclus.</p>
++	<button id="cb-export-start" type="button">Préparer le fichier HTML</button> <a class="download" id="cb-export-download" hidden>Télécharger le fichier HTML</a>
++	<p id="cb-export-status" role="status" aria-live="polite"></p><ul id="cb-export-warnings"></ul>
++	<p><a href="<?php echo esc_url( admin_url( 'admin.php?page=corbuilder-pages' ) ); ?>">Retour aux pages</a></p>
++	<noscript>Activez JavaScript dans votre navigateur pour préparer le fichier.</noscript></main>
++	<script id="cb-export-config" type="application/json"><?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); ?></script>
++	<script src="<?php echo esc_url( get_template_directory_uri() . '/assets/html-export.js?ver=' . CORBUILDER_VERSION ); ?>"></script></body></html>
++	<?php
++	exit;
++}
++add_action( 'admin_post_corbuilder_html_export', 'corbuilder_html_export_screen' );
+diff -ruN a/corbuilder/inc/page-series-admin.php b/corbuilder/inc/page-series-admin.php
+--- a/corbuilder/inc/page-series-admin.php	2026-12-23 10:24:16.814853848 +0100
++++ b/corbuilder/inc/page-series-admin.php	2026-12-23 10:17:47.002000059 +0100
+@@ -8,7 +8,7 @@
+ add_action( 'admin_menu', 'corbuilder_series_menu' );
+ function corbuilder_series_screen() {
+ 	if ( ! current_user_can( 'edit_theme_options' ) ) { return; }
+-	echo '<div class="wrap cb-manager"><h1>Pages et ensembles CorBuilder <small>3.16.0</small></h1><p>Créez une page indépendante ou gérez des pages liées à un modèle commun.</p><div id="cb-page-manager" aria-live="polite">Chargement…</div></div>';
++	echo '<div class="wrap cb-manager"><h1>Pages et ensembles CorBuilder <small>3.17.0</small></h1><p>Créez une page indépendante ou gérez des pages liées à un modèle commun.</p><div id="cb-page-manager" aria-live="polite">Chargement…</div></div>';
+ }
+ function corbuilder_series_admin_assets( $hook ) {
+ 	if ( 'toplevel_page_corbuilder-pages' !== $hook ) { return; }
+@@ -60,7 +60,7 @@
+ 				$args = corbuilder_series_customizer_pages( array() );
+ 				$q = new WP_Query( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private', 'pending' ), 'meta_query' => $args['meta_query'], 'posts_per_page' => 25, 'paged' => max( 1, absint( $request['page'] ) ), 's' => sanitize_text_field( $request['search'] ?? '' ), 'orderby' => 'title', 'order' => 'ASC' ) );
+ 				$pages = array();
+-				foreach ( $q->posts as $p ) { $pages[] = array( 'id' => $p->ID, 'title' => $p->post_title, 'status' => $p->post_status, 'url' => get_permalink( $p ), 'edit' => corbuilder_series_customize_url( 'corbuilder_page_' . $p->ID, corbuilder_page_preview_url( $p ) ) ); }
++				foreach ( $q->posts as $p ) { $pages[] = array( 'id' => $p->ID, 'title' => $p->post_title, 'status' => $p->post_status, 'htmlExport' => corbuilder_html_export_allowed( $p ) ? corbuilder_html_export_url( $p->ID ) : '', 'url' => get_permalink( $p ), 'edit' => corbuilder_series_customize_url( 'corbuilder_page_' . $p->ID, corbuilder_page_preview_url( $p ) ) ); }
+ 				return array( 'series' => array_map( 'corbuilder_series_summary', $series ), 'pages' => $pages, 'total' => (int) $q->found_posts );
+ 			case 'export-series': return corbuilder_series_export_data( $sid );
+ 			case 'import-series': return corbuilder_series_import_data( $request['data'], $sid, $request['revision'] ?? '' );
+diff -ruN a/corbuilder/inc/page-series-customizer.php b/corbuilder/inc/page-series-customizer.php
+--- a/corbuilder/inc/page-series-customizer.php	2026-12-23 10:24:16.814963950 +0100
++++ b/corbuilder/inc/page-series-customizer.php	2026-12-23 10:17:47.002088419 +0100
+@@ -14,6 +14,7 @@
+ 				$url = add_query_arg( $this->series_id ? array( 'series' => $this->series_id ) : array(), admin_url( 'admin.php?page=corbuilder-pages' ) );
+ 				echo '<p>' . esc_html( $this->description ) . '</p><p><a class="button" target="_top" href="' . esc_url( $url ) . '">' . esc_html( $this->label ) . '</a></p>';
+ 				if ( $this->duplicate_id ) {
++					echo '<p><a class="button" target="_blank" rel="noopener" href="' . esc_url( corbuilder_html_export_url( $this->duplicate_id ) ) . '">Exporter en HTML</a></p>';
+ 					$duplicate_url = add_query_arg( 'duplicate', $this->duplicate_id, admin_url( 'admin.php?page=corbuilder-pages' ) );
+ 					echo '<p><a class="button" target="_top" href="' . esc_url( $duplicate_url ) . '">Dupliquer cette page</a></p><p class="description">Enregistrez vos changements avant de dupliquer : la copie reprend la dernière version enregistrée.</p>';
+ 				}
+diff -ruN a/corbuilder/style.css b/corbuilder/style.css
+--- a/corbuilder/style.css	2026-12-23 10:24:16.824640531 +0100
++++ b/corbuilder/style.css	2026-12-23 10:17:47.001536586 +0100
+@@ -2,7 +2,7 @@
+ Theme Name: Corbuilder
+ Description: Thème WordPress classique ultra-léger. Chaque page se compose de sections (ajout, ordre, fond, boutons avec icônes) gérées depuis le Customizer. Modules par dossier : sections, headers, footers, styles, animations, compositions, icons.
+ Author: Louis Corbet
+-Version: 3.16.0
++Version: 3.17.0
+ Requires at least: 6.0
+ Requires PHP: 7.4
+ License: GPLv2 or later
